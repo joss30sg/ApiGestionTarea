@@ -51,4 +51,42 @@ public class TaskService : ITaskService
         var entity = await _repository.GetByIdAsync(id);
         return entity is null ? null : TaskDto.FromEntity(entity);
     }
+
+    public async Task<TaskDto> CreateAsync(TaskCreateDto dto)
+    {
+        var task = new TaskItem(
+            dto.Title,
+            dto.Description ?? string.Empty,
+            dto.Priority,
+            dto.State ?? TaskState.Pending
+        );
+        await _repository.AddAsync(task);
+        return TaskDto.FromEntity(task);
+    }
+
+    public async Task<TaskDto?> UpdateAsync(Guid id, TaskCreateDto dto)
+    {
+        if (id == Guid.Empty)
+            throw new ArgumentException("ID inválido.");
+
+        var entity = await _repository.GetByIdAsync(id);
+        if (entity is null) return null;
+
+        entity.Update(
+            dto.Title,
+            dto.Description ?? string.Empty,
+            dto.Priority,
+            dto.State ?? entity.State
+        );
+        await _repository.UpdateAsync(entity);
+        return TaskDto.FromEntity(entity);
+    }
+
+    public async Task<bool> DeleteAsync(Guid id)
+    {
+        if (id == Guid.Empty)
+            throw new ArgumentException("ID inválido.");
+
+        return await _repository.DeleteAsync(id);
+    }
 }

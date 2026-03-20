@@ -1,532 +1,240 @@
-# 🚀 TaskService - Aplicación FullStack de Gestión de Tareas
+# ⚡ API de Gestión de Tareas — Aplicación FullStack
 
-[![GitHub](https://img.shields.io/badge/GitHub-Jossg36%2FApiGestionTarea-blue?logo=github)](https://github.com/Jossg36/ApiGestionTarea)
-[![License](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![GitHub](https://img.shields.io/badge/GitHub-joss30sg%2FApiGestionTarea-blue?logo=github)](https://github.com/joss30sg/ApiGestionTarea)
 [![.NET](https://img.shields.io/badge/.NET-8-purple)](https://dotnet.microsoft.com/)
-[![React Native](https://img.shields.io/badge/React%20Native-0.73-blue)](https://reactnative.dev/)
-[![Tests](https://img.shields.io/badge/Tests-61%2F61%20✓-brightgreen)](REPORTE-TEST.md)
+[![React](https://img.shields.io/badge/React-18-blue)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-8-yellow)](https://vite.dev/)
 
-**Solución completa de gestión de tareas multiplataforma** con Backend .NET 8, Frontend React Native Web y SQL Server. Incluye seguridad OWASP Top 10, 61 tests automatizados (100% pasando), manejo de edge cases, y acceso desde cualquier dispositivo.
-
-### 🎯 Características Principales
-- ✅ **API REST** con 2 endpoints (GET) escalables y seguros
-- ✅ **Frontend Web** responsivo 100% funcional en navegador
-- ✅ **Seguridad OWASP** (7/10 implementado)
-- ✅ **61 Tests Automatizados** (16 backend + 45 frontend)
-- ✅ **Autenticación** por API Key configurable
-- ✅ **Edge Cases** manejados (CORS, retries, XSS, race conditions)
-- ✅ **Acceso Remoto** con localtunnel para datos móviles
-- ✅ **Documentación Completa** con Swagger UI
-- ✅ **Base de Datos** 33 registros de prueba listos
+**Aplicación de gestión de tareas** con Backend .NET 8, Frontend React (Vite) y calendario interactivo. Incluye operaciones CRUD completas, diseño responsivo para móvil/tablet/escritorio y seguridad OWASP.
 
 ---
 
-## 📊 Estado General
+## 📋 Requisitos Previos
 
-| Componente | Estado | Versión | Detalles |
-|-----------|--------|---------|---------|
-| **Backend** | ✅ Compilado | .NET 8 | Puerto 5000, API Key auth |
-| **Frontend Web** | ✅ Funcional | React Native 0.73 | Puerto 8080, Responsive |
-| **Base de Datos** | ✅ Activa | SQL Server | 31 registros de prueba |
-| **Tests** | ✅ 61/61 Pasando | 100% Success | 16 backend + 45 frontend |
-| **Seguridad** | ✅ OWASP | 2023 | 7/10 implementado |
-| **Escalabilidad** | 🟡 Preparado | 4 Niveles | Roadmap documentado |
+| Herramienta | Versión mínima | Verificar instalación |
+|-------------|---------------|----------------------|
+| **.NET SDK** | 8.0 | `dotnet --version` |
+| **Node.js** | 18+ | `node --version` |
+| **npm** | 9+ | `npm --version` |
+| **Git** | 2.x | `git --version` |
 
----
-
-## 🎓 Sobre el Proyecto
-
-Este proyecto es una **solución técnica completa** que demuestra:
-
-### Backend (.NET 8)
-- **Arquitectura Limpia** con 4 capas (Domain, Application, Infrastructure, API)
-- **SOLID Principles** implementados
-- **Dependency Injection** configurado
-- **API Key Authentication** en middleware
-- **CORS** explícitamente configurado
-- **Validación de entrada** contra XSS
-- **Paginación** funcional (max 50 items/page)
-- **Filtrado** por estado y prioridad
-
-### Frontend (React Native CLI)
-- **TypeScript** para seguridad de tipos
-- **Hooks** (useState, useRef, useCallback)
-- **AbortController** para prevenir race conditions
-- **Axios** con retry logic (exponential backoff)
-- **Manejo de errores** específico por HTTP status
-- **Responsive Design** para todos los dispositivos
-- **Jest Tests** con 45 casos de prueba
-
-### Base de Datos (SQL Server)
-- **Schema-based** para organización lógica
-- **3NF Normalization** aplicada
-- **Stored Procedures** parametrizados (seguridad)
-- **Seed Data** con 33 tareas de ejemplo
-- **Índices** en claves primarias y búsquedas
-
-### Edge Cases Implementados
-1. **CORS Blocking** → Configurado explícitamente
-2. **Network Retries** → Exponential backoff (1s→2s→4s)
-3. **Silent Errors** → Mensajes de error específicos por usuario
-4. **XSS Vulnerability** → Validación en domain layer
-5. **Invalid Dates** → Safe parsing con fallbacks
-6. **Race Conditions** → AbortController en cliente
+> **Nota**: La base de datos usa **EF Core InMemory** — no necesitas SQL Server instalado.
 
 ---
 
-## 📊 Estado General
+## 🚀 Instrucciones para Ejecutar la Aplicación
 
-| Componente | Estado | Versión | Detalles |
-|-----------|--------|---------|---------|
-| **Backend** | ✅ Compilado | .NET 8 | Puerto 5000, API Key auth |
-| **Frontend Web** | ✅ Funcional | React Native 0.73 | Puerto 8080, Responsive |
-| **Base de Datos** | ✅ Activa | SQL Server | 31 registros de prueba |
-| **Tests** | ✅ 61/61 Pasando | 100% Success | 16 backend + 45 frontend |
-| **Seguridad** | ✅ OWASP | 2023 | 7/10 implementado |
-| **Escalabilidad** | 🟡 Preparado | 4 Niveles | Roadmap documentado |
+### Paso 1: Clonar el repositorio
 
----
-
-## 🌐 Acceso Rápido
-
-### Para Celular (WiFi Local)
-```
-http://192.168.18.8:8080
+```bash
+git clone https://github.com/joss30sg/ApiGestionTarea.git
+cd ApiGestionTarea
 ```
 
-### Para Datos Móviles
+### Paso 2: Ejecutar el Backend (.NET 8)
+
 ```powershell
-npm install -g localtunnel
-lt --port 8080
-# Obtiene URL pública
+cd Backend/TaskService.Api
+dotnet run
 ```
 
-### Para Desarrollo
-- **Frontend Web**: http://localhost:8080
-- **Backend API**: http://localhost:5000
-- **Swagger**: http://localhost:5000/swagger
+El backend iniciará en **http://localhost:5000** con 33 tareas de ejemplo precargadas (febrero - marzo 2026).
 
----
+> **Swagger UI** disponible en: http://localhost:5000/swagger
 
-## 📂 Estructura del Proyecto
+### Paso 3: Instalar dependencias del Frontend
 
-```
-Mini App de Gestión de Tareas/
-│
-├── 🔐 OWASP-ESCALABILIDAD-SEGURIDAD.md    ⭐ [LEER PRIMERO]
-│                                            Análisis completo de seguridad
-│
-├── Backend/
-│   ├── README_BACKEND.md                   Setup .NET, configuración
-│   ├── TaskService.sln                     Solución principal
-│   ├── VALIDACIÓN-SEGURIDAD-ENDPOINTS.md   Tests de seguridad
-│   ├── TaskService.Api/                    Controllers, Middleware
-│   ├── TaskService.Application/            DTOs, Servicios
-│   ├── TaskService.Domain/                 Entidades
-│   ├── TaskService.Infrastructure/         Repositorio, Dapper
-│   └── TaskService.Tests/                  Tests unitarios
-│
-├── Frontend/
-│   ├── README_FRONTEND.md                  ⭐ Setup, acceso remoto
-│   ├── src/
-│   │   ├── screens/                        Pantallas principales
-│   │   ├── components/                     Componentes reutilizables
-│   │   ├── api/                            Cliente HTTP (Axios)
-│   │   └── constants/                      Configuración
-│   ├── server.js                           Servidor Express
-│   ├── exponer_internet.bat                Script acceso remoto
-│   └── package.json                        Dependencias
-│
-├── Database/
-│   ├── README_BD.md                        Scripts SQL
-│   ├── InitDatabase.sql                    Inicialización completa
-│   ├── 00_CreateDatabase.sql               BD
-│   ├── 01_CreateSchema.sql                 Esquema
-│   ├── 02_CreateTables.sql                 Tablas
-│   ├── 03_SeedData.sql                     Datos de prueba
-│   └── 04_StoredProcedures.sql             Stored procs
-│
-└── ACCESO_DATOS_MOVILES.md                 Guía de acceso remoto
-
-```
-
----
-
-## 🏃 Inicio Rápido (5 minutos)
-
-### 1️⃣ Compilar Backend
-```powershell
-cd Backend
-dotnet build
-```
-
-### 2️⃣ Inicializar Base de Datos
-```powershell
-sqlcmd -S localhost -E -i "Database\InitDatabase.sql"
-```
-
-### 3️⃣ Ejecutar Backend
-```powershell
-cd Backend
-dotnet run --project TaskService.Api
-# Escucha en http://localhost:5000
-```
-
-### 4️⃣ Ejecutar Frontend
 ```powershell
 cd Frontend
-npm install
-node server.js
-# Escucha en http://localhost:8080
+npm install --legacy-peer-deps
 ```
 
-### 5️⃣ Acceder desde Celular
+### Paso 4: Compilar el Frontend (React + Vite)
+
+```powershell
+npm run web:build
 ```
-WiFi Local:  http://192.168.18.8:8080
-Datos:       npm install -g localtunnel && lt --port 8080
+
+Esto genera la carpeta `dist/` con el build de producción.
+
+### Paso 5: Iniciar el servidor web
+
+```powershell
+npm run web:serve
 ```
+
+El frontend iniciará en **http://localhost:8080**
+
+### 🎉 ¡Listo! Abre http://localhost:8080 en tu navegador
 
 ---
 
-## 🔐 Seguridad OWASP Top 10
+## ⚡ Inicio Rápido (Resumen)
 
-**Documento Completo**: [OWASP-ESCALABILIDAD-SEGURIDAD.md](OWASP-ESCALABILIDAD-SEGURIDAD.md)
+```powershell
+# Terminal 1 — Backend
+cd Backend/TaskService.Api
+dotnet run
 
-### ✅ Implementado (7/10)
+# Terminal 2 — Frontend
+cd Frontend
+npm install --legacy-peer-deps
+npm run web:build
+npm run web:serve
+```
 
-| # | Vulnerabilidad | Estado | Evidencia |
-|---|---------------|---------|-|
-| 1 | Access Control | ✅ | Middleware API Key |
-| 3 | Injection | ✅ | Parámetros Dapper |
-| 4 | Insecure Design | ✅ | Clean Architecture |
-| 5 | Broken Auth | ✅ | API Key Middleware |
-| 6 | Data Exposure | ✅ | Errores genéricos |
-| 8 | Integrity | ✅ | Git + Build |
-| 10 | SSRF | ✅ | Sin HTTP dinámico |
-
-### 🟡 Parcialmente Implementado (3/10)
-
-| # | Vulnerabilidad | Falta | Fecha Estimada |
-|---|---------------|-|-|
-| 2 | Cryptography | Encriptación BD | Fase 2 |
-| 7 | Session Management | JWT Refresh | Fase 1 |
-| 9 | Logging | Centralizado | Fase 1 |
+Abrir: **http://localhost:8080**
 
 ---
 
-## 📈 Escalabilidad: 4 Niveles
+## 🖥️ Modo Desarrollo (Hot Reload)
 
-**Documento Completo**: [OWASP-ESCALABILIDAD-SEGURIDAD.md](OWASP-ESCALABILIDAD-SEGURIDAD.md#recomendaciones-de-escalabilidad)
+Para desarrollo con recarga automática:
 
-### Nivel 1: Desarrollo ✅ (ACTUAL)
-- **Usuarios**: 1-10
-- **Instancias**: 1
-- **Costo**: Mínimo ($0-50/mes)
-- **BD**: SQL Server Local
+```powershell
+# Terminal 1 — Backend
+cd Backend/TaskService.Api
+dotnet run
 
-### Nivel 2: Pequeña Producción 📋
-- **Usuarios**: 100-1,000
-- **Instancias**: 2-3
-- **Costo**: Bajo ($50-200/mes)
-- **BD**: SQL Server Cloud + Redis
-
-### Nivel 3: Mediana Producción 📋
-- **Usuarios**: 1,000-100,000
-- **Instancias**: 5-10
-- **Costo**: Medio ($200-2,000/mes)
-- **BD**: Sharding + Redis Cluster
-
-### Nivel 4: Gran Producción 📋
-- **Usuarios**: 100,000+
-- **Instancias**: 20+
-- **Costo**: Alto ($2,000+/mes)
-- **BD**: Multi-región + Kafka
-
----
-
-## 🔑 API Key y Autenticación
-
-### Desarrollo
-```
-API Key: 123456
-Método: Header X-API-Key
-
-Ejemplo:
-GET /api/tasks HTTP/1.1
-X-API-Key: 123456
+# Terminal 2 — Vite dev server
+cd Frontend
+npm run web:dev
 ```
 
-### Futuro (Fase 1)
-```
-JWT con refresh tokens
-Expiración: 1 hora
-Soporte: OAuth 2.0
-```
+El servidor Vite abrirá en **http://localhost:5173** con HMR (Hot Module Replacement).
 
 ---
 
 ## 📊 Funcionalidades
 
-### ✅ Completamente Funcional
+### Calendario Interactivo
+- Vista mensual con navegación entre meses
+- Puntos de colores indicando tareas por día
+- Filtro por estado (Pendiente / En Progreso / Completada)
+- Detalle de tareas agrupadas por estado al seleccionar un día
 
-- **Ver tareas** - Listado completo con paginación
-- **Filtros** - Por estado (Pending/Completed) y prioridad
-- **Crear tareas** - Formulario intuitivo
-- **Editar tareas** - Actualizar información
-- **Eliminar tareas** - Confirmación de seguridad
-- **Detalles** - Vista completa de cada tarea
-- **Responsive** - Funciona en cualquier dispositivo
+### CRUD Completo de Tareas
+- ✅ **Crear** — Botón flotante "＋" para nueva tarea
+- ✅ **Leer** — Calendario muestra todas las tareas con colores por estado
+- ✅ **Actualizar** — Botón "Editar" en cada tarea
+- ✅ **Eliminar** — Botón "Eliminar" con confirmación
+- ✅ **Marcar Completada** — Botón "Completar" (solo en tareas no completadas)
 
-### 🎯 Próximas Características
-
-- [ ] Autenticación de usuarios (Fase 2)
-- [ ] Asignación de tareas (Fase 2)
-- [ ] Notificaciones (Fase 3)
-- [ ] Reportes y analytics (Fase 3)
-- [ ] Integración con calendario (Fase 4)
-
----
-
-## 📱 Acceso desde Dispositivos
-
-### iOS
-⚠️ Requiere **macOS + Xcode**
-
-```bash
-cd Frontend
-npm run ios
-```
-
-### Android Nativo
-⚠️ Requiere **Android Studio**
-
-```bash
-cd Frontend
-npm run android
-```
-
-### Web (✅ YA DISPONIBLE)
-Sin requisitos adicionales
-
-```
-http://192.168.18.8:8080      (WiFi)
-https://xxxxx.loca.lt         (Datos - Localtunnel)
-```
+### Diseño Responsivo
+- 📱 **Móvil** (≤480px) — Interfaz compacta, botones en columna
+- 📱 **Tablet** (481–768px) — Layout intermedio optimizado
+- 🖥️ **Escritorio** (>768px) — Vista completa, máximo 900px
 
 ---
 
-## 🧪 Testing
+## 🏗️ Arquitectura del Proyecto
 
-### Unit Tests Backend
+```
+ApiGestionTarea/
+├── Backend/                        # .NET 8 — API REST
+│   ├── TaskService.Api/            # Controllers, Middleware, Program.cs
+│   ├── TaskService.Application/    # DTOs, Services, Interfaces
+│   ├── TaskService.Domain/         # Entidades (TaskItem, Enums)
+│   ├── TaskService.Infrastructure/ # Repositorio, DbContext (InMemory)
+│   └── TaskService.Tests/          # Tests unitarios (xUnit)
+│
+├── Frontend/                       # React 18 + Vite + Express
+│   ├── src/web/                    # Código fuente React
+│   │   ├── App.tsx                 # Componente principal
+│   │   ├── api.ts                  # Servicio API (fetch/create/update/delete)
+│   │   ├── styles.css              # CSS responsivo (móvil/tablet/desktop)
+│   │   ├── main.tsx                # Entry point
+│   │   └── components/             # Componentes React
+│   │       ├── Calendar.tsx        # Grilla del calendario
+│   │       ├── StatusSummary.tsx   # Resumen con filtros por estado
+│   │       ├── DayTasks.tsx        # Tareas del día seleccionado
+│   │       ├── TaskModal.tsx       # Modal crear/editar tarea
+│   │       └── ConfirmDialog.tsx   # Diálogo de confirmación
+│   ├── server.js                   # Express proxy (puerto 8080)
+│   ├── vite.config.ts              # Configuración Vite
+│   └── dist/                       # Build de producción (generado)
+│
+└── Database/                       # Scripts SQL (referencia)
+    ├── InitDatabase.sql
+    └── 0x_*.sql
+```
+
+---
+
+## 🔌 API Endpoints
+
+**Base URL**: `http://localhost:5000/api/tasks`  
+**Autenticación**: Header `X-API-Key: 123456`
+
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| GET | `/api/tasks` | Listar tareas (paginado, filtros) |
+| GET | `/api/tasks/{id}` | Obtener una tarea por ID |
+| POST | `/api/tasks` | Crear nueva tarea |
+| PUT | `/api/tasks/{id}` | Actualizar tarea |
+| DELETE | `/api/tasks/{id}` | Eliminar tarea |
+
+### Ejemplo: Crear tarea
+
+```bash
+curl -X POST http://localhost:5000/api/tasks \
+  -H "X-API-Key: 123456" \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Mi tarea","description":"Descripción","priority":"Medium","state":"Pending"}'
+```
+
+### Parámetros de filtro (GET)
+- `state`: `Pending`, `InProgress`, `Completed`
+- `priority`: `Low`, `Medium`, `High`
+- `pageNumber`: Número de página (default: 1)
+- `pageSize`: Items por página (default: 10, max: 50)
+
+---
+
+## 🔐 Seguridad
+
+- **API Key** en middleware — todas las peticiones requieren `X-API-Key`
+- **Validación XSS** — caracteres peligrosos rechazados en la capa de dominio
+- **CORS** configurado
+- **Validación de entrada** con Data Annotations en DTOs
+- **Errores genéricos** — no expone stack traces en producción
+
+---
+
+## 🧪 Tests
+
 ```powershell
+# Tests Backend (xUnit)
 cd Backend
 dotnet test TaskService.Tests
-```
 
-### Unit Tests Frontend
-```powershell
+# Tests Frontend (Jest)
 cd Frontend
 npm test
 ```
-
-### Integration Tests
-```powershell
-# Ejecutar tests de seguridad
-# Ver: Backend/VALIDACIÓN-SEGURIDAD-ENDPOINTS.md
-```
-
----
-
-## 📚 Documentación Completa
-
-| Documento | Propósito | Ubicación |
-|-----------|-----------|-----------|
-| **OWASP & Escalabilidad** | Seguridad + crecimiento | [OWASP-ESCALABILIDAD-SEGURIDAD.md](OWASP-ESCALABILIDAD-SEGURIDAD.md) |
-| **Backend Setup** | .NET 8 setup | [Backend/README_BACKEND.md](Backend/README_BACKEND.md) |
-| **Frontend Setup** | React Native Web | [Frontend/README_FRONTEND.md](Frontend/README_FRONTEND.md) |
-| **BD Setup** | Scripts SQL | [Database/README_BD.md](Database/README_BD.md) |
-| **Acceso Remoto** | Datos móviles | [ACCESO_DATOS_MOVILES.md](ACCESO_DATOS_MOVILES.md) |
-| **Validación Seguridad** | Tests de endpoints | [Backend/VALIDACIÓN-SEGURIDAD-ENDPOINTS.md](Backend/VALIDACIÓN-SEGURIDAD-ENDPOINTS.md) |
-
----
-
-## 🚀 Deployment
-
-### Desarrollo Local
-```powershell
-# Todo está listo, solo ejecuta:
-cd Backend && dotnet run --project TaskService.Api &
-cd Frontend && node server.js
-```
-
-### Staging (Azure)
-```yaml
-Backend: App Service (.NET 8)
-Frontend: Static Web App
-Database: SQL Database
-Cache: Redis Cache
-```
-
-### Producción
-```yaml
-Backend: AKS (Kubernetes)
-Frontend: CDN + Static Web App
-Database: SQL Database Premium
-Cache: Redis Enterprise
-Monitoring: Application Insights
-```
-
----
-
-## 📊 Requisitos de Hardware
-
-### Desarrollo Local
-- RAM: 4 GB mínimo
-- Almacenamiento: 5 GB
-- Procesador: i5 o equivalente
-
-### Producción (por 1,000 usuarios)
-- Instancias: 2
-- RAM por instancia: 2 GB
-- Almacenamiento BD: 10 GB SSD
 
 ---
 
 ## 🔧 Stack Tecnológico
 
-### Backend
-- **.NET 8** - Framework
-- **ASP.NET Core** - Web API
-- **Dapper** - ORM
-- **SQL Server** - Base de datos
-- **Middleware** - API Key Auth
-
-### Frontend
-- **React Native** - Framework
-- **TypeScript** - Lenguaje
-- **Express.js** - Servidor
-- **Axios** - HTTP Client
-- **React Navigation** - Routing
-
-### DevOps
-- **Docker** - Containerización (futuro)
-- **GitHub Actions** - CI/CD (futuro)
-- **Azure** - Cloud (opciones listadas)
+| Capa | Tecnología |
+|------|-----------|
+| **Backend** | .NET 8, ASP.NET Core, EF Core InMemory |
+| **Frontend** | React 18, TypeScript, Vite 8 |
+| **Servidor Web** | Express.js (proxy + static) |
+| **Base de Datos** | EF Core InMemory (33 tareas seed) |
+| **Testing** | xUnit (.NET), Jest (React) |
 
 ---
 
-## 🔐 Seguridad Checklist
+## 📝 Scripts npm disponibles
 
-### ✅ Desarrollado
-- [ x] API Key validada
-- [ x] Errores genéricos
-- [ x] Validación DTOs
-- [ x] Parámetros SQL seguros
-- [ x] HTTPS recomendado
-
-### 📋 Próximo (Fase 1)
-- [ ] JWT con refresh tokens
-- [ ] Rate limiting
-- [ ] CORS configurado
-- [ ] Headers de seguridad
-
-### 📋 Mediano Plazo (Fase 2)
-- [ ] Encriptación en BD (AES-256)
-- [ ] Logging centralizado
-- [ ] WAF (Web App Firewall)
-
----
-
-## 📞 Soporte y FAQ
-
-### ¿No puedo acceder desde WiFi?
-Ver: [Frontend/README_FRONTEND.md - Troubleshooting](Frontend/README_FRONTEND.md#troubleshooting---acceso-remoto)
-
-### ¿Cómo uso datos móviles?
-Ver: [ACCESO_DATOS_MOVILES.md](ACCESO_DATOS_MOVILES.md)
-
-### ¿Cómo cambio la API Key?
-1. Actualiza: `Backend/TaskService.Api/appsettings.json`
-2. También en: `Frontend/server.js`
-
-### ¿Cómo añado más tareas?
-En BD: `Database/03_SeedData.sql`
-
----
-
-## 📝 Versionado
-
-```
-v1.0.0 - 13 de febrero de 2026
-├── Backend API funcional
-├── Frontend Web responsivo
-├── Base de datos lista
-├── Seguridad OWASP 7/10
-└── Escalabilidad documentada
-```
-
----
-
-## 📄 Licencia
-
-Proyecto educativo - Uso interno
-
----
-
-## 📈 Métricas del Proyecto
-
-### Calidad de Código
-| Métrica | Valor | Estado |
-|---------|-------|--------|
-| **Tests Pasando** | 61/61 | ✅ 100% |
-| **Cobertura Backend** | 80%+ | ✅ Excelente |
-| **Cobertura Frontend** | 100% lógica | ✅ Excelente |
-| **Compilación** | 0 errores | ✅ Limpia |
-| **TypeScript Errors** | 0 | ✅ Tipado correcto |
-
-### Arquitectura
-| Aspecto | Puntuación | Detalles |
-|--------|-----------|---------|
-| **REST Compliance** | 10/10 | Endpoints bien diseñados |
-| **Clean Architecture** | 9/10 | 4 capas separadas |
-| **Security (OWASP)** | 7/10 | XSS, Auth, Injection |
-| **Code Quality** | 9.1/10 | SOLID, DRY, KISS |
-| **Scalability** | 8/10 | 4 niveles documentados |
-
-### Tamaño y Rendimiento
-| Elemento | Cantidad |
-|----------|----------|
-| **Líneas Backend** | ~800 |
-| **Líneas Frontend** | ~1,200 |
-| **SQL Scripts** | ~600 |
-| **Tests** | ~400 |
-| **Documentación** | ~2,000 |
-| **Tamaño Total (sin node_modules)** | ~50 MB |
-
----
-
-## 🎓 Validaciones Realizadas
-
-✅ **Validación RESTful**: Endpoints GET cumplen con especificación REST  
-✅ **Validación de Arquitectura**: Clean Architecture con 4 capas implementadas  
-✅ **Validación de Seguridad**: OWASP Top 10 (7 de 10 implementadas)  
-✅ **Validación de Código**: Sin dead code, convenios de nombres claros  
-✅ **Validación de Tests**: 61/61 tests pasando (16 backend + 45 frontend)  
-✅ **Validación de Base de Datos**: 3NF normalizada, stored procs seguros  
-✅ **Validación de Edge Cases**: 6 casos críticos manejados  
-✅ **Validación de Scope**: Solo endpoints requeridos implementados  
-
----
-
-## 🚀 Próximos Pasos
-
-1. **Hoy**: Usa la aplikación en http://192.168.18.8:8080
-2. **Semana 1**: Lee [OWASP-ESCALABILIDAD-SEGURIDAD.md](OWASP-ESCALABILIDAD-SEGURIDAD.md)
-3. **Semana 2**: Implementa JWT (Fase 1)
-4. **Semana 3**: Agrega logging centralizado
-5. **Después**: Elige nivel de escalabilidad (1-4)
-
----
+| Script | Comando | Descripción |
+|--------|---------|-------------|
+| `web:dev` | `npm run web:dev` | Servidor Vite con HMR |
+| `web:build` | `npm run web:build` | Build de producción |
+| `web:serve` | `npm run web:serve` | Express sirviendo `dist/` |
+| `test` | `npm test` | Ejecutar tests Jest |
 
 ## 📞 Contacto y Soporte
 

@@ -88,7 +88,7 @@ public class TaskItem
     /// <param name="priority">Nivel de prioridad de la tarea</param>
     /// <param name="state">Estado inicial de la tarea (por defecto: Pending)</param>
     /// <exception cref="ArgumentException">Se lanza si el título está vacío o solo contiene espacios en blanco</exception>
-    public TaskItem(string title, string description, TaskPriority priority, TaskState state = TaskState.Pending)
+    public TaskItem(string title, string description, TaskPriority priority, TaskState state = TaskState.Pending, DateTime? createdAt = null)
     {
         if (string.IsNullOrWhiteSpace(title))
             throw new ArgumentException("El título es obligatorio.");
@@ -102,7 +102,7 @@ public class TaskItem
         Description = description ?? string.Empty;
         Priority = priority;
         State = state;
-        CreatedAt = DateTime.UtcNow;
+        CreatedAt = createdAt ?? DateTime.UtcNow;
     }
 
     /// <summary>

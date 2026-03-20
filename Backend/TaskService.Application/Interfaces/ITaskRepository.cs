@@ -12,4 +12,13 @@ public interface ITaskRepository
         int pageSize);
 
     Task<TaskItem?> GetByIdAsync(Guid id);
+
+    // CREATE
+    Task<TaskItem> AddAsync(TaskItem task);
+
+    // UPDATE
+    Task UpdateAsync(TaskItem task);
+
+    // DELETE
+    Task<bool> DeleteAsync(Guid id);
 }

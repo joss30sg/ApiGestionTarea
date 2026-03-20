@@ -137,6 +137,98 @@ public class TasksController : ControllerBase
         }
     }
 
+    /// <summary>
+    /// CREAR UNA NUEVA TAREA
+    /// </summary>
+    [HttpPost]
+    [ProducesResponseType(typeof(TaskDtoResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> CreateTask([FromBody] TaskCreateDto dto)
+    {
+        try
+        {
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var created = await _service.CreateAsync(dto);
+            var response = ToTaskResponse(created);
+            return CreatedAtAction(nameof(GetTaskById), new { id = response.Id }, response);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message, code = "VALIDATION_ERROR" });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new { error = "Error interno del servidor", code = "INTERNAL_ERROR" });
+        }
+    }
+
+    /// <summary>
+    /// ACTUALIZAR UNA TAREA EXISTENTE
+    /// </summary>
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(typeof(TaskDtoResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> UpdateTask([FromRoute] Guid id, [FromBody] TaskCreateDto dto)
+    {
+        try
+        {
+            if (id == Guid.Empty)
+                return BadRequest(new { error = "ID no válido.", code = "INVALID_ID_FORMAT" });
+
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            var updated = await _service.UpdateAsync(id, dto);
+            if (updated is null)
+                return NotFound(new { error = "Tarea no encontrada.", code = "TASK_NOT_FOUND" });
+
+            return Ok(ToTaskResponse(updated));
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message, code = "VALIDATION_ERROR" });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new { error = "Error interno del servidor", code = "INTERNAL_ERROR" });
+        }
+    }
+
+    /// <summary>
+    /// ELIMINAR UNA TAREA
+    /// </summary>
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> DeleteTask([FromRoute] Guid id)
+    {
+        try
+        {
+            if (id == Guid.Empty)
+                return BadRequest(new { error = "ID no válido.", code = "INVALID_ID_FORMAT" });
+
+            var deleted = await _service.DeleteAsync(id);
+            if (!deleted)
+                return NotFound(new { error = "Tarea no encontrada.", code = "TASK_NOT_FOUND" });
+
+            return NoContent();
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message, code = "VALIDATION_ERROR" });
+        }
+        catch (Exception)
+        {
+            return StatusCode(500, new { error = "Error interno del servidor", code = "INTERNAL_ERROR" });
+        }
+    }
+
     // ====== MÉTODOS PRIVADOS (Helpers) ======
 
     /// <summary>

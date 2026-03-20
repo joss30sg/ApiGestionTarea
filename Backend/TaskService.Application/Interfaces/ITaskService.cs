@@ -14,4 +14,13 @@ public interface ITaskService
         int pageSize);
 
     Task<TaskDto?> GetByIdAsync(Guid id);
+
+    // CREATE
+    Task<TaskDto> CreateAsync(TaskCreateDto dto);
+
+    // UPDATE
+    Task<TaskDto?> UpdateAsync(Guid id, TaskCreateDto dto);
+
+    // DELETE
+    Task<bool> DeleteAsync(Guid id);
 }

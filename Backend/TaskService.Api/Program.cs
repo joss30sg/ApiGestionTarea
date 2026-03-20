@@ -53,7 +53,11 @@ builder.Services.AddCors(options =>
 //     });
 // });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+    });
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -152,56 +156,44 @@ void SeedDatabase(WebApplication app)
 
         var tasks = new[]
         {
-            // Tareas Pendientes - Prioridad Alta
-            new TaskItem("Implementar autenticación OAuth", "Investigar y configurar OAuth2 para la aplicación", TaskPriority.High, TaskState.Pending),
-            new TaskItem("Resolver bug crítico en login", "El usuario no puede acceder con redes sociales", TaskPriority.High, TaskState.Pending),
-            new TaskItem("Documentar API REST", "Crear especificación OpenAPI completa", TaskPriority.High, TaskState.Pending),
-            
-            // Tareas Pendientes - Prioridad Media
-            new TaskItem("Actualizar dependencias", "Actualizar NuGet packages a las versiones más recientes", TaskPriority.Medium, TaskState.Pending),
-            new TaskItem("Revisar cobertura de tests", "Asegurar que la cobertura sea mayor a 80%", TaskPriority.Medium, TaskState.Pending),
-            new TaskItem("Refactorizar módulo de reportes", "Mejorar claridad y performance del código", TaskPriority.Medium, TaskState.Pending),
-            new TaskItem("Crear script de migración", "Base de datos principal a producción", TaskPriority.Medium, TaskState.Pending),
-            new TaskItem("Optimizar queries de búsqueda", "Reducir tiempo de respuesta en 40%", TaskPriority.Medium, TaskState.Pending),
-            
-            // Tareas Pendientes - Prioridad Baja
-            new TaskItem("Mejorar diseño de botones", "Actualizar estilos CSS según guía de marca", TaskPriority.Low, TaskState.Pending),
-            new TaskItem("Limpiar código legacy", "Eliminar funciones deprecadas", TaskPriority.Low, TaskState.Pending),
-            new TaskItem("Actualizar ReadMe", "Incluir instrucciones de setup nuevas", TaskPriority.Low, TaskState.Pending),
-            
-            // Tareas En Progreso - Prioridad Alta
-            new TaskItem("Integración con Stripe", "Implementar pagos en línea", TaskPriority.High, TaskState.InProgress),
-            new TaskItem("Setup de infraestructura en AWS", "Configurar EC2, RDS y S3", TaskPriority.High, TaskState.InProgress),
-            new TaskItem("Implementar caché con Redis", "Mejorar performance del sistema", TaskPriority.High, TaskState.InProgress),
-            
-            // Tareas En Progreso - Prioridad Media
-            new TaskItem("Diseñar dashboard de analytics", "Crear visualizaciones de datos de usuarios", TaskPriority.Medium, TaskState.InProgress),
-            new TaskItem("Implementar notificaciones push", "Agregar capacidad de notificaciones en tiempo real", TaskPriority.Medium, TaskState.InProgress),
-            new TaskItem("Configurar CI/CD con GitHub Actions", "Automatizar deploy y tests", TaskPriority.Medium, TaskState.InProgress),
-            new TaskItem("Crear test suite completa", "Unit tests y integration tests", TaskPriority.Medium, TaskState.InProgress),
-            
-            // Tareas En Progreso - Prioridad Baja
-            new TaskItem("Mejorar accesibilidad (a11y)", "Cumplir estándares WCAG 2.1", TaskPriority.Low, TaskState.InProgress),
-            new TaskItem("Optimizar imágenes", "Reducir tamaño de assets", TaskPriority.Low, TaskState.InProgress),
-            
-            // Tareas Completadas - Prioridad Alta
-            new TaskItem("Estudiar .NET", "Arquitectura limpia y patrones de diseño", TaskPriority.High, TaskState.Completed),
-            new TaskItem("Implementar validación de datos", "DTOs y FluentValidation", TaskPriority.High, TaskState.Completed),
-            new TaskItem("Crear base de datos inicial", "Schema y stored procedures", TaskPriority.High, TaskState.Completed),
-            
-            // Tareas Completadas - Prioridad Media
-            new TaskItem("Ejercicio", "Ir al gimnasio y completar rutina de 45 minutos", TaskPriority.Medium, TaskState.Completed),
-            new TaskItem("Implementar paginación", "Agregar soporte para paginación en GET", TaskPriority.Medium, TaskState.Completed),
-            new TaskItem("Crear filtros de búsqueda", "Filtración por estado, prioridad y fecha", TaskPriority.Medium, TaskState.Completed),
-            new TaskItem("Documentar código", "Agregar comentarios XML a todas las clases", TaskPriority.Medium, TaskState.Completed),
-            new TaskItem("Revisar seguridad de API", "Implementar autenticación con API Key", TaskPriority.Medium, TaskState.Completed),
-            
-            // Tareas Completadas - Prioridad Baja
-            new TaskItem("Leer libro", "DDD - Domain Driven Design", TaskPriority.Low, TaskState.Completed),
-            new TaskItem("Crear cuenta en GitHub", "Para versionamiento del proyecto", TaskPriority.Low, TaskState.Completed),
-            new TaskItem("Configurar editor de código", "Setup de VS Code con extensiones recomendadas", TaskPriority.Low, TaskState.Completed),
-            new TaskItem("Revisar buenas prácticas", "SOLID, KISS, DRY", TaskPriority.Low, TaskState.Completed),
-            new TaskItem("Investigar frameworks modernos", "Comparativa de Next.js vs Vite", TaskPriority.Low, TaskState.Completed)
+            // Tareas Completadas (feb 23 - mar 2): primeras tareas finalizadas
+            new TaskItem("Estudiar .NET", "Arquitectura limpia y patrones de diseño", TaskPriority.High, TaskState.Completed, new DateTime(2026, 2, 23, 8, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Leer libro", "DDD - Domain Driven Design", TaskPriority.Low, TaskState.Completed, new DateTime(2026, 2, 23, 14, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Crear cuenta en GitHub", "Para versionamiento del proyecto", TaskPriority.Low, TaskState.Completed, new DateTime(2026, 2, 24, 9, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Configurar editor de código", "Setup de VS Code con extensiones recomendadas", TaskPriority.Low, TaskState.Completed, new DateTime(2026, 2, 24, 15, 30, 0, DateTimeKind.Utc)),
+            new TaskItem("Revisar buenas prácticas", "SOLID, KISS, DRY", TaskPriority.Low, TaskState.Completed, new DateTime(2026, 2, 25, 10, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Implementar validación de datos", "DTOs y FluentValidation", TaskPriority.High, TaskState.Completed, new DateTime(2026, 2, 26, 9, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Crear base de datos inicial", "Schema y stored procedures", TaskPriority.High, TaskState.Completed, new DateTime(2026, 2, 27, 11, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Ejercicio", "Ir al gimnasio y completar rutina de 45 minutos", TaskPriority.Medium, TaskState.Completed, new DateTime(2026, 2, 28, 7, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Implementar paginación", "Agregar soporte para paginación en GET", TaskPriority.Medium, TaskState.Completed, new DateTime(2026, 3, 1, 10, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Crear filtros de búsqueda", "Filtración por estado, prioridad y fecha", TaskPriority.Medium, TaskState.Completed, new DateTime(2026, 3, 1, 16, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Documentar código", "Agregar comentarios XML a todas las clases", TaskPriority.Medium, TaskState.Completed, new DateTime(2026, 3, 2, 9, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Revisar seguridad de API", "Implementar autenticación con API Key", TaskPriority.Medium, TaskState.Completed, new DateTime(2026, 3, 2, 14, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Investigar frameworks modernos", "Comparativa de Next.js vs Vite", TaskPriority.Low, TaskState.Completed, new DateTime(2026, 3, 3, 11, 0, 0, DateTimeKind.Utc)),
+
+            // Tareas En Progreso (mar 5 - mar 14): trabajo activo
+            new TaskItem("Integración con Stripe", "Implementar pagos en línea", TaskPriority.High, TaskState.InProgress, new DateTime(2026, 3, 5, 9, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Setup de infraestructura en AWS", "Configurar EC2, RDS y S3", TaskPriority.High, TaskState.InProgress, new DateTime(2026, 3, 6, 8, 30, 0, DateTimeKind.Utc)),
+            new TaskItem("Implementar caché con Redis", "Mejorar performance del sistema", TaskPriority.High, TaskState.InProgress, new DateTime(2026, 3, 7, 10, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Diseñar dashboard de analytics", "Crear visualizaciones de datos de usuarios", TaskPriority.Medium, TaskState.InProgress, new DateTime(2026, 3, 8, 9, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Implementar notificaciones push", "Agregar capacidad de notificaciones en tiempo real", TaskPriority.Medium, TaskState.InProgress, new DateTime(2026, 3, 10, 11, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Configurar CI/CD con GitHub Actions", "Automatizar deploy y tests", TaskPriority.Medium, TaskState.InProgress, new DateTime(2026, 3, 11, 9, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Crear test suite completa", "Unit tests y integration tests", TaskPriority.Medium, TaskState.InProgress, new DateTime(2026, 3, 12, 10, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Mejorar accesibilidad (a11y)", "Cumplir estándares WCAG 2.1", TaskPriority.Low, TaskState.InProgress, new DateTime(2026, 3, 13, 14, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Optimizar imágenes", "Reducir tamaño de assets", TaskPriority.Low, TaskState.InProgress, new DateTime(2026, 3, 14, 9, 0, 0, DateTimeKind.Utc)),
+
+            // Tareas Pendientes (mar 15 - mar 20): por hacer
+            new TaskItem("Implementar autenticación OAuth", "Investigar y configurar OAuth2 para la aplicación", TaskPriority.High, TaskState.Pending, new DateTime(2026, 3, 15, 9, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Resolver bug crítico en login", "El usuario no puede acceder con redes sociales", TaskPriority.High, TaskState.Pending, new DateTime(2026, 3, 15, 14, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Documentar API REST", "Crear especificación OpenAPI completa", TaskPriority.High, TaskState.Pending, new DateTime(2026, 3, 16, 8, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Actualizar dependencias", "Actualizar NuGet packages a las versiones más recientes", TaskPriority.Medium, TaskState.Pending, new DateTime(2026, 3, 16, 15, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Revisar cobertura de tests", "Asegurar que la cobertura sea mayor a 80%", TaskPriority.Medium, TaskState.Pending, new DateTime(2026, 3, 17, 9, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Refactorizar módulo de reportes", "Mejorar claridad y performance del código", TaskPriority.Medium, TaskState.Pending, new DateTime(2026, 3, 17, 16, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Crear script de migración", "Base de datos principal a producción", TaskPriority.Medium, TaskState.Pending, new DateTime(2026, 3, 18, 10, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Optimizar queries de búsqueda", "Reducir tiempo de respuesta en 40%", TaskPriority.Medium, TaskState.Pending, new DateTime(2026, 3, 18, 15, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Mejorar diseño de botones", "Actualizar estilos CSS según guía de marca", TaskPriority.Low, TaskState.Pending, new DateTime(2026, 3, 19, 9, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Limpiar código legacy", "Eliminar funciones deprecadas", TaskPriority.Low, TaskState.Pending, new DateTime(2026, 3, 19, 14, 0, 0, DateTimeKind.Utc)),
+            new TaskItem("Actualizar ReadMe", "Incluir instrucciones de setup nuevas", TaskPriority.Low, TaskState.Pending, new DateTime(2026, 3, 20, 8, 0, 0, DateTimeKind.Utc))
         };
 
         db.Tasks.AddRange(tasks);
