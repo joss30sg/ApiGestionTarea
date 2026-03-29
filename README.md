@@ -1,300 +1,392 @@
-# ⚡ API de Gestión de Tareas — Aplicación FullStack
+# API de Gestión de Tareas
 
 [![GitHub](https://img.shields.io/badge/GitHub-joss30sg%2FApiGestionTarea-blue?logo=github)](https://github.com/joss30sg/ApiGestionTarea)
 [![.NET](https://img.shields.io/badge/.NET-8-purple)](https://dotnet.microsoft.com/)
 [![React](https://img.shields.io/badge/React-18-blue)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-8-yellow)](https://vite.dev/)
 
-**Aplicación de gestión de tareas** con Backend .NET 8, Frontend React (Vite) y calendario interactivo. Incluye operaciones CRUD completas, diseño responsivo para móvil/tablet/escritorio y seguridad OWASP.
-
----
-
-## 📋 Requisitos Previos
-
-| Herramienta | Versión mínima | Verificar instalación |
-|-------------|---------------|----------------------|
-| **.NET SDK** | 8.0 | `dotnet --version` |
-| **Node.js** | 18+ | `node --version` |
-| **npm** | 9+ | `npm --version` |
-| **Git** | 2.x | `git --version` |
-
-> **Nota**: La base de datos usa **EF Core InMemory** — no necesitas SQL Server instalado.
+Aplicación para gestionar tareas con un calendario interactivo. Puedes crear, editar, completar y eliminar tareas desde el navegador.
 
 ---
 
-## 🚀 Instrucciones para Ejecutar la Aplicación
+## ¿Qué necesito tener instalado?
 
-### Paso 1: Clonar el repositorio
+Solo necesitas dos cosas:
 
-```bash
+1. **.NET 8** → Descárgalo de https://dotnet.microsoft.com/download/dotnet/8.0
+2. **Node.js 18+** → Descárgalo de https://nodejs.org
+
+Para verificar que están instalados, abre PowerShell y escribe:
+
+```powershell
+dotnet --version
+node --version
+```
+
+Si ambos muestran un número de versión, estás listo.
+
+> **No necesitas SQL Server.** La aplicación usa una base de datos en memoria que se crea sola al iniciar.
+
+---
+
+## ¿Cómo ejecuto la aplicación?
+
+Necesitas abrir **dos ventanas de PowerShell** (o dos terminales). Una para el backend y otra para el frontend.
+
+### Paso 1: Descargar el proyecto
+
+```powershell
 git clone https://github.com/joss30sg/ApiGestionTarea.git
 cd ApiGestionTarea
 ```
 
-### Paso 2: Ejecutar el Backend (.NET 8)
+### Paso 2: Iniciar el backend (primera terminal)
 
 ```powershell
 cd Backend/TaskService.Api
 dotnet run
 ```
 
-El backend iniciará en **http://localhost:5000** con 33 tareas de ejemplo precargadas (febrero - marzo 2026).
+Cuando veas este mensaje, el backend está listo:
 
-> **Swagger UI** disponible en: http://localhost:5000/swagger
-
-### Paso 3: Instalar dependencias del Frontend
-
-```powershell
-cd Frontend
-npm install --legacy-peer-deps
+```
+Now listening on: http://localhost:5000
 ```
 
-### Paso 4: Compilar el Frontend (React + Vite)
+**No cierres esta terminal.** Déjala abierta.
+
+### Paso 3: Iniciar el frontend (segunda terminal)
+
+Abre **otra terminal** y ejecuta:
 
 ```powershell
-npm run web:build
-```
-
-Esto genera la carpeta `dist/` con el build de producción.
-
-### Paso 5: Iniciar el servidor web
-
-```powershell
-npm run web:serve
-```
-
-El frontend iniciará en **http://localhost:8080**
-
-### 🎉 ¡Listo! Abre http://localhost:8080 en tu navegador
-
----
-
-## ⚡ Inicio Rápido (Resumen)
-
-```powershell
-# Terminal 1 — Backend
-cd Backend/TaskService.Api
-dotnet run
-
-# Terminal 2 — Frontend
 cd Frontend
 npm install --legacy-peer-deps
 npm run web:build
 npm run web:serve
 ```
 
-Abrir: **http://localhost:8080**
+> La primera vez, `npm install` descarga las dependencias (puede tardar un poco). Las siguientes veces solo necesitas `npm run web:serve`.
+
+### Paso 4: Abrir en el navegador
+
+Abre tu navegador y ve a:
+
+**http://localhost:8080**
+
+¡Listo! Ya puedes usar la aplicación.
 
 ---
 
-## 🖥️ Modo Desarrollo (Hot Reload)
+## ¿Cómo uso la API?
 
-Para desarrollo con recarga automática:
+La API tiene documentación interactiva en Swagger. Ábrela en:
+
+**http://localhost:5000/swagger**
+
+Ahí puedes probar todos los endpoints directamente desde el navegador.
+
+### Credenciales
+
+| Qué | Valor |
+|-----|-------|
+| API Key | `123456` |
+| Usuario | `admin` |
+| Contraseña | `***REMOVED***` |
+
+### Forma más fácil: API Key
+
+Agrega este header a cualquier petición:
+
+```
+X-API-Key: 123456
+```
+
+**Ejemplo en PowerShell** — ver todas las tareas:
 
 ```powershell
-# Terminal 1 — Backend
-cd Backend/TaskService.Api
-dotnet run
-
-# Terminal 2 — Vite dev server
-cd Frontend
-npm run web:dev
+Invoke-RestMethod -Uri "http://localhost:5000/api/tasks" -Headers @{ 'X-API-Key' = '123456' }
 ```
 
-El servidor Vite abrirá en **http://localhost:5173** con HMR (Hot Module Replacement).
+**Ejemplo en curl**:
+
+```bash
+curl http://localhost:5000/api/tasks -H "X-API-Key: 123456"
+```
+
+### Forma más segura: JWT Token
+
+1. Haz login:
+
+```bash
+curl -X POST http://localhost:5000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"username": "admin", "password": "***REMOVED***"}'
+```
+
+2. Copia el `token` de la respuesta y úsalo así:
+
+```
+Authorization: Bearer <pega-tu-token-aquí>
+```
+
+El token dura 15 minutos. Cuando expire, renuévalo con `POST /api/auth/refresh`.
 
 ---
 
-## 📊 Funcionalidades
+## Endpoints disponibles
 
-### Calendario Interactivo
-- Vista mensual con navegación entre meses
-- Puntos de colores indicando tareas por día
-- Filtro por estado (Pendiente / En Progreso / Completada)
-- Detalle de tareas agrupadas por estado al seleccionar un día
+### Tareas
 
-### CRUD Completo de Tareas
-- ✅ **Crear** — Botón flotante "＋" para nueva tarea
-- ✅ **Leer** — Calendario muestra todas las tareas con colores por estado
-- ✅ **Actualizar** — Botón "Editar" en cada tarea
-- ✅ **Eliminar** — Botón "Eliminar" con confirmación
-- ✅ **Marcar Completada** — Botón "Completar" (solo en tareas no completadas)
+| Qué hace | Método | Ruta |
+|----------|--------|------|
+| Ver todas las tareas | GET | `/api/tasks` |
+| Ver una tarea | GET | `/api/tasks/{id}` |
+| Crear una tarea | POST | `/api/tasks` |
+| Editar una tarea | PUT | `/api/tasks/{id}` |
+| Eliminar una tarea | DELETE | `/api/tasks/{id}` |
 
-### Diseño Responsivo
-- 📱 **Móvil** (≤480px) — Interfaz compacta, botones en columna
-- 📱 **Tablet** (481–768px) — Layout intermedio optimizado
-- 🖥️ **Escritorio** (>768px) — Vista completa, máximo 900px
+### Filtrar tareas
 
----
-
-## 🏗️ Arquitectura del Proyecto
+Puedes filtrar agregando parámetros a la URL:
 
 ```
-ApiGestionTarea/
-├── Backend/                        # .NET 8 — API REST
-│   ├── TaskService.Api/            # Controllers, Middleware, Program.cs
-│   ├── TaskService.Application/    # DTOs, Services, Interfaces
-│   ├── TaskService.Domain/         # Entidades (TaskItem, Enums)
-│   ├── TaskService.Infrastructure/ # Repositorio, DbContext (InMemory)
-│   └── TaskService.Tests/          # Tests unitarios (xUnit)
-│
-├── Frontend/                       # React 18 + Vite + Express
-│   ├── src/web/                    # Código fuente React
-│   │   ├── App.tsx                 # Componente principal
-│   │   ├── api.ts                  # Servicio API (fetch/create/update/delete)
-│   │   ├── styles.css              # CSS responsivo (móvil/tablet/desktop)
-│   │   ├── main.tsx                # Entry point
-│   │   └── components/             # Componentes React
-│   │       ├── Calendar.tsx        # Grilla del calendario
-│   │       ├── StatusSummary.tsx   # Resumen con filtros por estado
-│   │       ├── DayTasks.tsx        # Tareas del día seleccionado
-│   │       ├── TaskModal.tsx       # Modal crear/editar tarea
-│   │       └── ConfirmDialog.tsx   # Diálogo de confirmación
-│   ├── server.js                   # Express proxy (puerto 8080)
-│   ├── vite.config.ts              # Configuración Vite
-│   └── dist/                       # Build de producción (generado)
-│
-└── Database/                       # Scripts SQL (referencia)
-    ├── InitDatabase.sql
-    └── 0x_*.sql
+/api/tasks?state=Pending              ← Solo tareas pendientes
+/api/tasks?priority=High              ← Solo prioridad alta
+/api/tasks?state=Completed&priority=Low  ← Combinar filtros
+/api/tasks?pageNumber=2&pageSize=10   ← Página 2, 10 por página
 ```
 
----
+**Estados válidos:** `Pending`, `InProgress`, `Completed`  
+**Prioridades válidas:** `Low`, `Medium`, `High`
 
-## 🔌 API Endpoints
-
-**Base URL**: `http://localhost:5000/api/tasks`  
-**Autenticación**: Header `X-API-Key: 123456`
-
-| Método | Endpoint | Descripción |
-|--------|----------|-------------|
-| GET | `/api/tasks` | Listar tareas (paginado, filtros) |
-| GET | `/api/tasks/{id}` | Obtener una tarea por ID |
-| POST | `/api/tasks` | Crear nueva tarea |
-| PUT | `/api/tasks/{id}` | Actualizar tarea |
-| DELETE | `/api/tasks/{id}` | Eliminar tarea |
-
-### Ejemplo: Crear tarea
+### Crear una tarea (ejemplo completo)
 
 ```bash
 curl -X POST http://localhost:5000/api/tasks \
   -H "X-API-Key: 123456" \
   -H "Content-Type: application/json" \
-  -d '{"title":"Mi tarea","description":"Descripción","priority":"Medium","state":"Pending"}'
+  -d '{
+    "title": "Comprar pan",
+    "description": "Ir a la panadería",
+    "priority": "Low",
+    "state": "Pending"
+  }'
 ```
 
-### Parámetros de filtro (GET)
-- `state`: `Pending`, `InProgress`, `Completed`
-- `priority`: `Low`, `Medium`, `High`
-- `pageNumber`: Número de página (default: 1)
-- `pageSize`: Items por página (default: 10, max: 50)
+### Autenticación
+
+| Qué hace | Método | Ruta |
+|----------|--------|------|
+| Iniciar sesión | POST | `/api/auth/login` |
+| Renovar token | POST | `/api/auth/refresh` |
 
 ---
 
-## 🔐 Seguridad
-
-- **API Key** en middleware — todas las peticiones requieren `X-API-Key`
-- **Validación XSS** — caracteres peligrosos rechazados en la capa de dominio
-- **CORS** configurado
-- **Validación de entrada** con Data Annotations en DTOs
-- **Errores genéricos** — no expone stack traces en producción
-
----
-
-## 🧪 Tests
+## Ejecutar tests
 
 ```powershell
-# Tests Backend (xUnit)
+# Backend (16 tests)
 cd Backend
-dotnet test TaskService.Tests
+dotnet test
 
-# Tests Frontend (Jest)
+# Frontend (45 tests)
 cd Frontend
 npm test
 ```
 
 ---
 
-## 🔧 Stack Tecnológico
+## Modo desarrollo (opcional)
 
-| Capa | Tecnología |
-|------|-----------|
-| **Backend** | .NET 8, ASP.NET Core, EF Core InMemory |
-| **Frontend** | React 18, TypeScript, Vite 8 |
-| **Servidor Web** | Express.js (proxy + static) |
-| **Base de Datos** | EF Core InMemory (33 tareas seed) |
-| **Testing** | xUnit (.NET), Jest (React) |
+Si vas a modificar el código y quieres ver los cambios en tiempo real:
 
----
+```powershell
+# Terminal 1 — Backend con recarga automática
+cd Backend/TaskService.Api
+dotnet watch run
 
-## 📝 Scripts npm disponibles
-
-| Script | Comando | Descripción |
-|--------|---------|-------------|
-| `web:dev` | `npm run web:dev` | Servidor Vite con HMR |
-| `web:build` | `npm run web:build` | Build de producción |
-| `web:serve` | `npm run web:serve` | Express sirviendo `dist/` |
-| `test` | `npm test` | Ejecutar tests Jest |
-
-## 📞 Contacto y Soporte
-
-### Reportar Problemas
-- **Website**: https://github.com/Jossg36/ApiGestionTarea/issues
-- **Email**: developer@taskapp.com
-
-### ¿No puedo acceder desde WiFi?
-Ver: [Frontend/README_FRONTEND.md - Troubleshooting](Frontend/README_FRONTEND.md#troubleshooting---acceso-remoto)
-
-### ¿Cómo uso datos móviles?
-Ver: [ACCESO_DATOS_MOVILES.md](ACCESO_DATOS_MOVILES.md)
-
-### ¿Cómo cambio la API Key?
-1. Actualiza: `Backend/TaskService.Api/appsettings.json`
-2. También en: `Frontend/server.js`
-
----
-
-## 📝 Versionado
-
-```
-v1.0.0 - 14 de febrero de 2026
-├── ✅ Backend API .NET 8 funcional
-├── ✅ Frontend Web React Native responsivo
-├── ✅ Base de datos SQL Server con seed data
-├── ✅ 61 Tests automatizados (100% pasando)
-├── ✅ Seguridad OWASP 7/10 implementada
-├── ✅ 6 Edge cases críticos manejados
-├── ✅ Documentación completa con Swagger
-└── ✅ Acceso remoto para datos móviles
+# Terminal 2 — Frontend con recarga automática
+cd Frontend
+npm run web:dev
 ```
 
----
-
-## 📄 Licencia
-
-Proyecto educativo - Uso interno - MIT License
+En este modo, el frontend se abre en **http://localhost:5173** (en vez del 8080).
 
 ---
 
-**Última actualización**: 14 de febrero de 2026  
-**Estado**: ✅ Completamente Funcional  
-**Repositorio**: https://github.com/Jossg36/ApiGestionTarea  
-**Mantenido por**: Equipo de Desarrollo
+## Ver la app desde el celular (navegador)
 
----
+Si quieres abrir la app en tu celular (conectado a la misma WiFi):
 
-## 🎯 Demostración Rápida
+1. Busca la IP de tu PC:
 
-**URL de Acceso:**
-```
-WiFi Local:    http://192.168.18.8:8080
-API Swagger:   http://192.168.18.8:5000
-API Key:       123456 (en header X-API-Key)
+```powershell
+ipconfig | findstr "IPv4"
 ```
 
-**Para verlo en acción:**
-1. Conecta tu móvil al WiFi del PC
-2. Abre: http://192.168.18.8:8080
-3. ¡Listo! Usa la aplicación
+2. En el celular, abre: `http://<tu-ip>:8080`  
+   Ejemplo: `http://192.168.1.100:8080`
 
-¡Gracias por revisar TaskService! 🚀
+---
+
+## Ejecutar como app nativa en Android
+
+> Necesitas [Android Studio](https://developer.android.com/studio) instalado con un emulador configurado.
+
+### 1. Configurar el entorno
+
+Asegúrate de tener estas variables de entorno configuradas (una sola vez):
+
+```powershell
+# Ver si ya están configuradas
+echo $env:ANDROID_SDK_ROOT
+
+# Si está vacío, configúralo (ajusta tu usuario)
+[Environment]::SetEnvironmentVariable('ANDROID_SDK_ROOT', "$env:LOCALAPPDATA\Android\sdk", 'User')
+```
+
+### 2. Iniciar el emulador
+
+Abre Android Studio → Device Manager → ▶ (Play) en tu dispositivo virtual.
+
+O desde la terminal:
+
+```powershell
+# Ver emuladores disponibles
+emulator -list-avds
+
+# Iniciar uno
+emulator -avd <nombre_del_emulador>
+```
+
+### 3. Instalar dependencias y ejecutar
+
+```powershell
+cd Frontend
+npm install --legacy-peer-deps
+npx react-native run-android
+```
+
+La primera vez tarda 3-5 minutos compilando. Las siguientes veces es más rápido.
+
+### En un celular Android físico
+
+1. En tu celular: **Ajustes → Acerca del teléfono → toca "Número de compilación" 7 veces** (activa las opciones de desarrollador)
+2. Ve a **Opciones de desarrollador → activa "Depuración USB"**
+3. Conecta el celular por USB y acepta la ventana de "¿Confiar en esta PC?"
+4. Ejecuta:
+
+```powershell
+adb devices          # Verifica que detecta tu celular
+npx react-native run-android
+```
+
+> **Importante:** En el emulador Android, `localhost` no funciona. La app ya está configurada para usar `10.0.2.2` (IP especial que apunta a tu PC). En un celular físico, edita `Frontend/src/api/config.ts` y pon la IP de tu PC.
+
+---
+
+## Ejecutar como app nativa en iOS (solo macOS)
+
+> **Requisito:** Necesitas una Mac con Xcode instalado. Desde Windows no se puede compilar para iOS.
+
+### Resumen rápido
+
+```bash
+cd Frontend
+npm install --legacy-peer-deps
+
+cd ios
+pod install
+cd ..
+
+npx react-native run-ios
+```
+
+Esto abre el simulador de iPhone y ejecuta la app automáticamente.
+
+Para instrucciones detalladas (iPhone físico, firma, troubleshooting): ver [Frontend/README-ios.md](Frontend/README-ios.md)
+
+---
+
+## Estructura del proyecto
+
+```
+ApiGestionTarea/
+│
+├── Backend/                    ← API en .NET 8
+│   ├── TaskService.Api/        ← Controladores y configuración
+│   ├── TaskService.Application/← Lógica de negocio
+│   ├── TaskService.Domain/     ← Entidades (TaskItem)
+│   ├── TaskService.Infrastructure/ ← Base de datos (InMemory)
+│   └── TaskService.Tests/      ← Tests unitarios
+│
+├── Frontend/                   ← Interfaz web en React
+│   ├── src/web/                ← Componentes del calendario
+│   ├── server.js               ← Servidor Express
+│   └── vite.config.ts          ← Configuración de Vite
+│
+└── Database/                   ← Scripts SQL (solo referencia)
+```
+
+---
+
+## Tecnologías usadas
+
+| | Tecnología |
+|-|-----------|
+| Backend | .NET 8, ASP.NET Core, EF Core InMemory |
+| Frontend | React 18, TypeScript, Vite |
+| Servidor | Express.js |
+| Auth | JWT + API Key |
+| Tests | xUnit + Jest |
+| Logging | Serilog |
+
+---
+
+## Seguridad implementada
+
+- **Autenticación dual**: JWT (15 min) y API Key
+- **Rate Limiting**: Máx. 100 peticiones/segundo por IP
+- **Protección XSS**: Caracteres peligrosos rechazados
+- **Optimistic Locking**: Evita conflictos al editar al mismo tiempo
+- **Solo JSON**: No acepta otros formatos
+- **Logging**: Registra todas las operaciones
+
+---
+
+## ¿Algo no funciona?
+
+| Problema | Solución |
+|----------|----------|
+| `dotnet --version` no funciona | Instala .NET 8 desde https://dotnet.microsoft.com/download/dotnet/8.0 |
+| `node --version` no funciona | Instala Node.js desde https://nodejs.org |
+| El backend no arranca | Verifica que el puerto 5000 no esté ocupado |
+| El frontend dice "Error de conexión" | Asegúrate de que el backend esté corriendo primero |
+| Error 401 (No autorizado) | Agrega el header `X-API-Key: 123456` |
+| `npm install` falla | Usa `npm install --legacy-peer-deps` |
+
+### Liberar el puerto 5000 si está ocupado
+
+```powershell
+netstat -ano | findstr :5000
+taskkill /PID <número-que-aparece> /F
+```
+
+---
+
+## Documentación adicional
+
+| Documento | Descripción |
+|-----------|-------------|
+| [Backend/README_BACKEND.md](Backend/README_BACKEND.md) | Detalle de la API y endpoints |
+| [Frontend/README_FRONTEND.md](Frontend/README_FRONTEND.md) | Configuración del frontend y app móvil |
+| [Frontend/README-ios.md](Frontend/README-ios.md) | Guía detallada para iOS (Xcode, iPhone físico) |
+| [Database/README_BD.md](Database/README_BD.md) | Scripts SQL para producción |
+| [RESUMEN OWASP.md](RESUMEN%20OWASP.md) | Análisis de seguridad (9.6/10) |
+| [REPORTE TEST.md](REPORTE%20TEST.md) | Reporte de tests automatizados |
+| [MANEJO DE EDGE CASE.md](MANEJO%20DE%20EDGE%20CASE.md) | Casos límite implementados |
+
+---
+
+**Versión**: 2.0.0 — Marzo 2026  
+**Repositorio**: https://github.com/joss30sg/ApiGestionTarea
