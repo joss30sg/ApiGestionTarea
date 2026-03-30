@@ -128,8 +128,8 @@ jobs:
           file: ./Backend/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}/backend:latest
-            ghcr.io/${{ github.repository }}/backend:${{ github.sha }}
+            ghcr.io/joss30sg/apigestiontarea/backend:latest
+            ghcr.io/joss30sg/apigestiontarea/backend:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -140,8 +140,8 @@ jobs:
           file: ./Frontend/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}/frontend:latest
-            ghcr.io/${{ github.repository }}/frontend:${{ github.sha }}
+            ghcr.io/joss30sg/apigestiontarea/frontend:latest
+            ghcr.io/joss30sg/apigestiontarea/frontend:${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
