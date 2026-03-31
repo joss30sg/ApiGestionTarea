@@ -177,8 +177,8 @@ builder.Services.AddSwaggerGen(options =>
 - **API Key** (legacy): Header `X-API-Key`
 
 ## 🔑 Credenciales
-- **Administrador**: usuario `admin` con credenciales preconfiguradas (ver README).
-- **Usuarios normales**: deben registrarse primero con `POST /api/auth/register` y luego iniciar sesión.
+- **Administrador**: usuario `admin`, contraseña `***REMOVED***` (preconfigurado).
+- **Usuarios normales**: deben registrarse primero con `POST /api/auth/register` y luego iniciar sesión con sus propias credenciales.
 
 ## 📝 Registro de usuarios
 - `POST /api/auth/register` — Crear cuenta nueva (usuario mín. 3 caracteres, contraseña mín. 8 caracteres).
@@ -571,11 +571,12 @@ public class OperationExamplesFilter : IOperationFilter
         {
             operation.Description = @"🔐 Inicia sesión y obtiene un JWT Access Token + Refresh Token.
 
-### Credenciales disponibles:
+### Credenciales de administrador:
 | Rol | Usuario | Contraseña |
 |-----|---------|------------|
 | **Admin** | `admin` | `***REMOVED***` |
-| **User** | `user` | `User@2026Secure!` |
+
+> **Usuarios normales**: deben registrarse primero con `POST /api/auth/register` y luego iniciar sesión con sus propias credenciales.
 
 ### Ejemplo de Request:
 ```json
