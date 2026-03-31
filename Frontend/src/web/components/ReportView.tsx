@@ -112,7 +112,8 @@ function generatePDF(tasks: Task[]) {
     .priority-high { background: #fee2e2; color: #991b1b; }
     .empty { color: #999; font-style: italic; padding: 12px; }
     .footer { text-align: center; margin-top: 30px; font-size: 11px; color: #999; border-top: 1px solid #eee; padding-top: 12px; }
-    @media print { body { padding: 20px; } }
+    @page { margin: 0; }
+    @media print { body { padding: 15mm 10mm; } }
   </style>
 </head>
 <body>
@@ -154,16 +155,17 @@ function generatePDF(tasks: Task[]) {
 </body>
 </html>`;
 
-  const printWindow = window.open('', '_blank');
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const printWindow = window.open(url, '_blank');
   if (!printWindow) {
     alert('Por favor permite las ventanas emergentes para descargar el PDF.');
+    URL.revokeObjectURL(url);
     return;
   }
-  printWindow.document.open();
-  printWindow.document.write(html);
-  printWindow.document.close();
   printWindow.onload = () => {
     printWindow.print();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
   };
 }
 
