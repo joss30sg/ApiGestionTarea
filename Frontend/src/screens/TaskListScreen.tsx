@@ -31,17 +31,15 @@ export default function TaskListScreen({ navigation }: any) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
-  // ✅ CRÍTICO: Usar AbortController para manejar race conditions en filtros
+  // Usar AbortController para manejar race conditions en filtros
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const fetchTasks = useCallback(async () => {
-    // Cancelar request anterior si existe
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
-      console.log('⚠️ [TaskList] Cancelando request anterior...');
+      console.log('[TaskList] Cancelando request anterior...');
     }
     
-    // Crear nuevo AbortController para este request
     abortControllerRef.current = new AbortController();
     const currentAbortSignal = abortControllerRef.current.signal;
 
@@ -54,7 +52,7 @@ export default function TaskListScreen({ navigation }: any) {
       
       const res = await apiClient.get('/tasks', { 
         params,
-        signal: currentAbortSignal // Pasar el signal al request
+        signal: currentAbortSignal
       });
       
       if (res.data && Array.isArray(res.data.items)) {
@@ -64,14 +62,13 @@ export default function TaskListScreen({ navigation }: any) {
         setTasks([]);
       }
     } catch (error: any) {
-      // ✅ CRÍTICO: Ignorar AbortError (procede de cambio de filtro)
+      // Ignorar AbortError (procede de cambio de filtro)
       if (error.name === 'AbortError') {
-        console.log('ℹ️ [TaskList] Request cancelado por cambio de filtro');
-        return; // No mostrar error al usuario
+        console.log('[TaskList] Request cancelado por cambio de filtro');
+        return;
       }
 
       console.log('Error fetching tasks:', error);
-      // Mostrar mensaje de error específico
       if (error.response?.status === 401) {
         setError('No autorizado. Verifica la configuración de la API Key.');
       } else if (error.response?.status === 429) {
@@ -141,7 +138,6 @@ export default function TaskListScreen({ navigation }: any) {
   );
 
   const renderContent = () => {
-    // ✅ CRÍTICO: Mostrar error si existe
     if (error) {
       return (
         <View style={styles.emptyContainer}>

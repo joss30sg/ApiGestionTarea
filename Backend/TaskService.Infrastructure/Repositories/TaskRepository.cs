@@ -22,14 +22,12 @@ public class TaskRepository : ITaskRepository
     {
         var query = _context.Tasks.AsQueryable();
 
-        // Aplicar filtros
         if (state.HasValue)
             query = query.Where(t => t.State == state.Value);
 
         if (priority.HasValue)
             query = query.Where(t => t.Priority == priority.Value);
 
-        // Obtener el total antes de paginar
         var totalCount = await query.CountAsync();
 
         // Aplicar paginación con ordenamiento determinista

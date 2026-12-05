@@ -91,30 +91,46 @@ La aplicación requiere autenticación para acceder. Existen dos roles:
 
 | Rol | Usuario | Contraseña | Permisos |
 |-----|---------|------------|----------|
-| **Administrador** | `admin` | `***REMOVED***` | Dashboard, calendario, reportes (solo lectura) y descarga de PDF |
+| **Administrador** | `admin` | La definida en `Auth__Password` | Dashboard, calendario, reportes (solo lectura) y descarga de PDF |
 | **Usuario registrado** | *(se crea en registro)* | *(la que elija el usuario)* | Dashboard, calendario, crear/editar/eliminar tareas |
-| API Key | — | `***REMOVED***` | Acceso directo a la API (header `X-API-Key`) |
+| API Key | — | La definida en `Security__ApiKey` | Acceso directo a la API (header `X-API-Key`) |
 
-> **Nota:** Los usuarios normales deben registrarse desde la pantalla de registro (captcha requerido). Los administradores inician sesión con las credenciales preconfiguradas.
+> **Nota:** Los usuarios normales deben registrarse desde la pantalla de registro (captcha requerido). Los administradores inician sesión con las credenciales que definas (ver "Configurar credenciales" abajo).
+
+### Configurar credenciales
+
+El repositorio **no guarda contraseñas ni claves**:
+
+- **Con Docker:** crea un archivo `.env` en la raíz con tus valores para `JWT_KEY` (Base64 de al menos 32 bytes, por ejemplo `openssl rand -base64 48`), `API_KEY`, `AUTH_USER`, `AUTH_PASS` y `AUTH_NORMAL_PASS`. El `.env` no se sube a Git.
+- **En desarrollo (`dotnet run`):** usa *user-secrets*, que se guardan fuera del repositorio:
+
+```bash
+cd Backend/TaskService.Api
+dotnet user-secrets set "Auth:Password" "<tu-contraseña>"
+dotnet user-secrets set "Security:ApiKey" "<tu-api-key>"
+dotnet user-secrets set "Jwt:Key" "<clave-base64-de-al-menos-32-bytes>"
+```
+
+Si en desarrollo no defines alguno, la API genera un valor para esa ejecución y lo muestra en la consola (`[DEV] ... valor generado`).
 
 ### Forma más fácil: API Key
 
 Agrega este header a cualquier petición:
 
 ```
-X-API-Key: ***REMOVED***
+X-API-Key: <tu-api-key>
 ```
 
 **Ejemplo en PowerShell** — ver todas las tareas:
 
 ```powershell
-Invoke-RestMethod -Uri "http://localhost:5000/api/tasks" -Headers @{ 'X-API-Key' = '***REMOVED***' }
+Invoke-RestMethod -Uri "http://localhost:5000/api/tasks" -Headers @{ 'X-API-Key' = '<tu-api-key>' }
 ```
 
 **Ejemplo en curl**:
 
 ```bash
-curl http://localhost:5000/api/tasks -H "X-API-Key: ***REMOVED***"
+curl http://localhost:5000/api/tasks -H "X-API-Key: <tu-api-key>"
 ```
 
 ### Forma más segura: JWT Token
@@ -124,7 +140,7 @@ curl http://localhost:5000/api/tasks -H "X-API-Key: ***REMOVED***"
 ```bash
 curl -X POST http://localhost:5000/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username": "admin", "password": "***REMOVED***"}'
+  -d '{"username": "admin", "password": "<tu-contraseña>"}'
 ```
 
 2. Copia el `token` de la respuesta y úsalo así:
@@ -167,7 +183,7 @@ Puedes filtrar agregando parámetros a la URL:
 
 ```bash
 curl -X POST http://localhost:5000/api/tasks \
-  -H "X-API-Key: ***REMOVED***" \
+  -H "X-API-Key: <tu-api-key>" \
   -H "Content-Type: application/json" \
   -d '{
     "title": "Comprar pan",
@@ -269,7 +285,7 @@ emulator -avd <nombre_del_emulador>
 ```powershell
 cd Frontend
 npm install --legacy-peer-deps
-npx react-native run-android
+npm run android
 ```
 
 La primera vez tarda 3-5 minutos compilando. Las siguientes veces es más rápido.
@@ -283,7 +299,7 @@ La primera vez tarda 3-5 minutos compilando. Las siguientes veces es más rápid
 
 ```powershell
 adb devices          # Verifica que detecta tu celular
-npx react-native run-android
+npm run android
 ```
 
 > **Importante:** En el emulador Android, `localhost` no funciona. La app ya está configurada para usar `10.0.2.2` (IP especial que apunta a tu PC). En un celular físico, edita `Frontend/src/api/config.ts` y pon la IP de tu PC.
@@ -304,7 +320,7 @@ cd ios
 pod install
 cd ..
 
-npx react-native run-ios
+npm run ios
 ```
 
 Esto abre el simulador de iPhone y ejecuta la app automáticamente.
@@ -484,7 +500,7 @@ Esto permite cambiar la base de datos, el servicio o el repositorio sin afectar 
 | `node --version` no funciona | Instala Node.js desde https://nodejs.org |
 | El backend no arranca | Verifica que el puerto 5000 no esté ocupado |
 | El frontend dice "Error de conexión" | Asegúrate de que el backend esté corriendo primero |
-| Error 401 (No autorizado) | Agrega el header `X-API-Key: ***REMOVED***` |
+| Error 401 (No autorizado) | Agrega el header `X-API-Key: <tu-api-key>` |
 | `npm install` falla | Usa `npm install --legacy-peer-deps` |
 
 ### Liberar el puerto 5000 si está ocupado

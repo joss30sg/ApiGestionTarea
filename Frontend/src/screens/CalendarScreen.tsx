@@ -67,7 +67,6 @@ export default function CalendarScreen({ navigation }: any) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // --- Fetch ALL tasks (sin paginación limitante) ---
   const fetchAllTasks = useCallback(async () => {
     setLoading(true);
     setError(null);
@@ -96,14 +95,12 @@ export default function CalendarScreen({ navigation }: any) {
     }
   }, []);
 
-  // Refresh al entrar en la pantalla
   useFocusEffect(
     useCallback(() => {
       fetchAllTasks();
     }, [fetchAllTasks]),
   );
 
-  // --- Agrupar tareas por fecha (clave = 'YYYY-MM-DD') ---
   const tasksByDate = useMemo(() => {
     const map: Record<string, TaskItem[]> = {};
     tasks.forEach((t) => {
@@ -115,7 +112,6 @@ export default function CalendarScreen({ navigation }: any) {
     return map;
   }, [tasks]);
 
-  // --- Contar status por fecha ---
   const statusByDate = useMemo(() => {
     const map: Record<string, Set<string>> = {};
     tasks.forEach((t) => {
@@ -127,7 +123,6 @@ export default function CalendarScreen({ navigation }: any) {
     return map;
   }, [tasks]);
 
-  // --- Calendar grid helpers ---
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
   const firstDayOfWeek = new Date(currentYear, currentMonth, 1).getDay();
 
@@ -153,10 +148,8 @@ export default function CalendarScreen({ navigation }: any) {
     setSelectedDate(null);
   };
 
-  // Tareas del día seleccionado
   const selectedTasks = selectedDate ? tasksByDate[selectedDate] ?? [] : [];
 
-  // --- Contadores de estado global ---
   const statusCounts = useMemo(() => {
     const counts = { Pending: 0, InProgress: 0, Completed: 0 };
     tasks.forEach((t) => {
@@ -165,11 +158,9 @@ export default function CalendarScreen({ navigation }: any) {
     return counts;
   }, [tasks]);
 
-  // --- Render ---
   const renderCalendarGrid = () => {
     const cells: React.ReactNode[] = [];
 
-    // Espacios vacíos antes del primer día
     for (let i = 0; i < firstDayOfWeek; i++) {
       cells.push(<View key={`empty-${i}`} style={styles.dayCell} />);
     }
@@ -238,7 +229,6 @@ export default function CalendarScreen({ navigation }: any) {
 
   return (
     <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
-      {/* Header */}
       <View style={styles.header}>
         <Text style={styles.title}>Calendario</Text>
         <Text style={styles.subtitle}>
@@ -246,7 +236,6 @@ export default function CalendarScreen({ navigation }: any) {
         </Text>
       </View>
 
-      {/* Resumen de estados */}
       <View style={styles.summaryRow}>
         {(['Pending', 'InProgress', 'Completed'] as const).map((s) => (
           <View key={s} style={styles.summaryItem}>
@@ -257,7 +246,6 @@ export default function CalendarScreen({ navigation }: any) {
         ))}
       </View>
 
-      {/* Navegación del mes */}
       <View style={styles.monthNav}>
         <TouchableOpacity onPress={goToPrevMonth} style={styles.navButton}>
           <Text style={styles.navButtonText}>‹</Text>
@@ -270,7 +258,6 @@ export default function CalendarScreen({ navigation }: any) {
         </TouchableOpacity>
       </View>
 
-      {/* Encabezados de día */}
       <View style={styles.weekHeader}>
         {DAYS_OF_WEEK.map((d) => (
           <Text key={d} style={styles.weekDayText}>
@@ -279,10 +266,8 @@ export default function CalendarScreen({ navigation }: any) {
         ))}
       </View>
 
-      {/* Grid del calendario */}
       <View style={styles.calendarGrid}>{renderCalendarGrid()}</View>
 
-      {/* Tareas del día seleccionado */}
       {selectedDate && (
         <View style={styles.selectedSection}>
           <Text style={styles.selectedDateTitle}>{formatDateKey(selectedDate)}</Text>
@@ -323,7 +308,6 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 
-  // Header
   header: {
     paddingHorizontal: 18,
     paddingTop: 20,
@@ -344,7 +328,6 @@ const styles = StyleSheet.create({
     fontWeight: '500',
   },
 
-  // Summary row
   summaryRow: {
     flexDirection: 'row',
     justifyContent: 'space-around',
@@ -375,7 +358,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
   },
 
-  // Month Navigation
   monthNav: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -407,7 +389,6 @@ const styles = StyleSheet.create({
     color: colors.text,
   },
 
-  // Week header
   weekHeader: {
     flexDirection: 'row',
     backgroundColor: colors.white,
@@ -424,7 +405,6 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
   },
 
-  // Calendar grid
   calendarGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -469,7 +449,6 @@ const styles = StyleSheet.create({
     borderRadius: 3,
   },
 
-  // Selected date section
   selectedSection: {
     paddingHorizontal: 18,
     paddingTop: 16,

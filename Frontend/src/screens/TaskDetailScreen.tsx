@@ -4,10 +4,10 @@ import { useFocusEffect } from '@react-navigation/native';
 import { apiClient } from '../api/client';
 import { colors } from '../constants/colors';
 import { EmptyState } from '../components/EmptyState';
-import { parseDate } from '../utils/dateParser'; // ✅ CRÍTICO: Usar parser seguro de fechas
+import { parseDate } from '../utils/dateParser';
 
 /**
- * ✅ CRÍTICO: Validar que una cadena es un GUID válido
+ * Validar que una cadena es un GUID válido
  * Previene requests con parámetros inválidos como "undefined" o strings aleatorios
  */
 const isValidUUID = (value: unknown): value is string => {
@@ -43,7 +43,6 @@ const getPriorityColor = (priority: string) => {
 };
 
 export default function TaskDetailScreen({ route, navigation }: any) {
-  // ✅ CRÍTICO: Validar parámetro de navegación
   const rawId = route?.params?.id;
   const id = isValidUUID(rawId) ? rawId : null;
   

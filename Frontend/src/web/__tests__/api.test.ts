@@ -1,9 +1,5 @@
 /// <reference types="jest" />
-/**
- * Tests para Web API client (api.ts) - funciones fetch, create, update, delete
- */
 
-// Reset fetch mock antes de cada test
 beforeEach(() => {
   (global.fetch as jest.Mock).mockReset();
 });

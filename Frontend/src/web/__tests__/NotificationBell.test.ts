@@ -1,8 +1,4 @@
 /// <reference types="jest" />
-/**
- * Tests para NotificationBell - Lógica de generación de notificaciones
- * y gestión de estado de lectura.
- */
 
 // Extraemos la lógica pura para testing sin dependencias de React
 interface Task {
@@ -99,7 +95,7 @@ function createTask(overrides: Partial<Task> = {}): Task {
 }
 
 // Fecha fija para tests: 30 de marzo de 2026
-const NOW = new Date(2026, 2, 30, 12, 0, 0); // 30/Mar/2026 12:00
+const NOW = new Date(2026, 2, 30, 12, 0, 0);
 
 describe('NotificationBell - generateNotifications', () => {
   test('devuelve array vacío cuando no hay tareas', () => {

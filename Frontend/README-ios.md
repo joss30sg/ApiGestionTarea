@@ -10,7 +10,7 @@ Esta guía cubre la configuración y ejecución de la aplicación móvil en **An
 |-----------|---------|
 | **Node.js** | 18 o superior |
 | **npm** | 9 o superior |
-| **React Native CLI** | `npx react-native` (incluido) |
+| **Scripts npm del proyecto** | `npm start`, `npm run android`, `npm run ios` |
 | **Backend corriendo** | Puerto 5000 |
 
 ```bash
@@ -80,7 +80,7 @@ export PATH=$PATH:$ANDROID_HOME/emulator
 
 ```bash
 cd Frontend
-npx react-native run-android
+npm run android
 ```
 
 Esto va a:
@@ -105,7 +105,7 @@ adb devices
 5. Ejecuta la app:
 
 ```bash
-npx react-native run-android
+npm run android
 ```
 
 > **Importante:** Para dispositivos físicos, debes cambiar la URL del backend a la IP de tu PC (ver sección [Configurar URL del backend](#configurar-la-url-del-backend)).
@@ -158,7 +158,7 @@ cd ..
 
 ```bash
 cd Frontend
-npx react-native run-ios
+npm run ios
 ```
 
 Esto va a:
@@ -238,7 +238,7 @@ Las credenciales de autenticación se encuentran en el archivo `README.md` de la
 |----------|----------|
 | `SDK location not found` | Configura la variable `ANDROID_HOME` correctamente |
 | `adb devices` no muestra el dispositivo | Habilita Depuración USB y acepta el diálogo en el teléfono |
-| `Could not connect to development server` | Verifica que Metro esté corriendo (`npx react-native start`) |
+| `Could not connect to development server` | Verifica que Metro esté corriendo (`npm start`) |
 | Build falla con error de licencias | Ejecuta `sdkmanager --licenses` y acepta todas |
 | La app no conecta al backend (emulador) | Usa `10.0.2.2` en lugar de `localhost` (ya configurado) |
 | La app no conecta al backend (físico) | Usa la IP de tu PC y verifica misma red WiFi |
@@ -249,16 +249,14 @@ Las credenciales de autenticación se encuentran en el archivo `README.md` de la
 cd android
 ./gradlew clean
 cd ..
-npx react-native run-android
+npm run android
 ```
 
-En Windows:
+Si prefieres evitar comandos de Gradle, también puedes recompilar solo con:
 
 ```bash
-cd android
-gradlew.bat clean
-cd ..
-npx react-native run-android
+cd Frontend
+npm run android
 ```
 
 ## iOS
@@ -278,7 +276,7 @@ cd ios
 pod deintegrate
 pod install
 cd ..
-npx react-native run-ios
+npm run ios
 ```
 
 ---

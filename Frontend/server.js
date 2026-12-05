@@ -15,7 +15,6 @@ function extractRole(token) {
   } catch { return 'User'; }
 }
 
-// ── Logging centralizado ──
 const LOG_DIR = path.join(__dirname, 'logs');
 if (!fs.existsSync(LOG_DIR)) fs.mkdirSync(LOG_DIR);
 
@@ -32,12 +31,10 @@ function log(level, msg, meta = {}) {
     ...meta,
   });
   logStream.write(entry + '\n');
-  const prefix = { INF: '✅', WRN: '⚠️', ERR: '❌' }[level] || 'ℹ️';
-  console.log(`[${new Date().toISOString().slice(11, 19)}] ${prefix} ${msg}`,
+  console.log(`[${new Date().toISOString().slice(11, 19)}] [${level}] ${msg}`,
     Object.keys(meta).length ? meta : '');
 }
 
-// Security headers
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -48,7 +45,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Middleware de logging para requests HTTP
 app.use((req, res, next) => {
   const start = Date.now();
   res.on('finish', () => {
@@ -64,7 +60,6 @@ app.use((req, res, next) => {
   next();
 });
 
-// Configuración de axios
 const backendClient = axios.create({
   baseURL: BACKEND_URL,
   timeout: 10000,
@@ -75,17 +70,14 @@ const backendClient = axios.create({
   allowAbsoluteUrls: false
 });
 
-// Parse JSON body
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 
-// Validar formato UUID
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 function isValidUUID(id) {
   return UUID_REGEX.test(id);
 }
 
-// SSE: clientes conectados para tiempo real
 const sseClients = new Set();
 
 app.get('/api/events', (req, res) => {
@@ -106,7 +98,6 @@ function broadcast(event, payload) {
   }
 }
 
-// Servir archivos estáticos desde la carpeta dist (build de React/Vite)
 const DIST_DIR = path.join(__dirname, 'dist');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 const STATIC_DIR = fs.existsSync(DIST_DIR) ? DIST_DIR : PUBLIC_DIR;
@@ -130,7 +121,7 @@ app.post('/api/proxy/auth/login', async (req, res) => {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'strict',
-      maxAge: 7 * 24 * 60 * 60 * 1000, // 7 días
+      maxAge: 7 * 24 * 60 * 60 * 1000,
       path: '/api/proxy/auth'
     });
     
@@ -147,14 +138,12 @@ app.post('/api/proxy/auth/login', async (req, res) => {
   }
 });
 
-// Proxy para AUTH - Logout (limpiar cookies)
 app.post('/api/proxy/auth/logout', (req, res) => {
   res.clearCookie('auth_token', { path: '/' });
   res.clearCookie('refresh_token', { path: '/api/proxy/auth' });
   res.status(200).json({ message: 'Sesión cerrada' });
 });
 
-// Proxy para AUTH - Refresh (usar refresh_token de cookie)
 app.post('/api/proxy/auth/refresh', async (req, res) => {
   try {
     const refreshToken = req.cookies?.refresh_token;
@@ -189,7 +178,6 @@ app.post('/api/proxy/auth/refresh', async (req, res) => {
   }
 });
 
-// Proxy para AUTH - Register
 app.post('/api/proxy/auth/register', async (req, res) => {
   try {
     const response = await backendClient.post('/api/auth/register', req.body);
@@ -207,7 +195,6 @@ function authHeaders(req) {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
-// Proxy para API tasks - GET
 app.get('/api/proxy/tasks', async (req, res) => {
   try {
     const response = await backendClient.get('/api/tasks', {
@@ -225,7 +212,6 @@ app.get('/api/proxy/tasks', async (req, res) => {
   }
 });
 
-// Proxy para API tasks - POST (crear)
 app.post('/api/proxy/tasks', async (req, res) => {
   try {
     const response = await backendClient.post('/api/tasks', req.body, {
@@ -240,7 +226,6 @@ app.post('/api/proxy/tasks', async (req, res) => {
   }
 });
 
-// Proxy para API tasks - PUT (actualizar)
 app.put('/api/proxy/tasks/:id', async (req, res) => {
   try {
     if (!isValidUUID(req.params.id)) {
@@ -258,7 +243,6 @@ app.put('/api/proxy/tasks/:id', async (req, res) => {
   }
 });
 
-// Proxy para API tasks - DELETE (eliminar)
 app.delete('/api/proxy/tasks/:id', async (req, res) => {
   try {
     if (!isValidUUID(req.params.id)) {
@@ -276,7 +260,6 @@ app.delete('/api/proxy/tasks/:id', async (req, res) => {
   }
 });
 
-// Servir el index.html para todas las rutas (SPA)
 app.use((req, res) => {
   res.sendFile(path.join(STATIC_DIR, 'index.html'));
 });
@@ -284,18 +267,12 @@ app.use((req, res) => {
 app.listen(PORT, '0.0.0.0', () => {
   log('INF', 'Servidor web iniciado', { port: PORT, backend: BACKEND_URL, static: STATIC_DIR });
   console.log(`
-╔════════════════════════════════════════════════════════════════╗
-║  🚀 SERVIDOR WEB INICIADO                                      ║
-╚════════════════════════════════════════════════════════════════╝
+  Servidor web iniciado
+  URL local:       http://localhost:${PORT}
+  API:             ${BACKEND_URL}
+  Sirviendo desde: ${STATIC_DIR}
+  Logs en:         ${LOG_DIR}
 
-  🌐 URL LOCAL: http://localhost:${PORT}
-  📁 Sirviendo: ${path.join(__dirname, 'public')}
-  
-  ✅ Interfaz de gestión de tareas lista (React)
-  ✅ Conectando con API en http://localhost:5000
-  📂 Sirviendo desde: ${STATIC_DIR}
-  📝 Logs en: ${LOG_DIR}
-  
   Presiona Ctrl+C para detener
-  `);
+`);
 });

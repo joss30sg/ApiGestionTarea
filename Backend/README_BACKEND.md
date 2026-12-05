@@ -25,7 +25,7 @@ La API acepta dos métodos de autenticación. Usa el que prefieras:
 Agrega el header en cada petición:
 
 ```
-X-API-Key: 123456
+X-API-Key: <tu-api-key>
 ```
 
 ### JWT (JSON Web Token)
@@ -35,7 +35,7 @@ X-API-Key: 123456
 ```powershell
 Invoke-RestMethod -Uri "http://localhost:5000/api/auth/login" `
   -Method POST `
-  -Body '{"username": "admin", "password": "***REMOVED***"}' `
+  -Body '{"username": "admin", "password": "<tu-contraseña>"}' `
   -ContentType "application/json"
 ```
 
@@ -52,8 +52,8 @@ El token expira en 15 minutos. Renuévalo con `POST /api/auth/refresh`.
 | Campo | Valor |
 |-------|-------|
 | Usuario | `admin` |
-| Contraseña | `***REMOVED***` |
-| API Key | `123456` |
+| Contraseña | La definida en `Auth__Password` |
+| API Key | La definida en `Security__ApiKey` |
 
 ---
 
@@ -93,7 +93,7 @@ GET /api/tasks?pageNumber=2&pageSize=20
 
 ```powershell
 # Listar tareas
-$headers = @{ 'X-API-Key' = '123456' }
+$headers = @{ 'X-API-Key' = '<tu-api-key>' }
 Invoke-RestMethod -Uri "http://localhost:5000/api/tasks" -Headers $headers
 
 # Crear tarea
@@ -105,11 +105,11 @@ Invoke-RestMethod -Uri "http://localhost:5000/api/tasks" -Method POST -Headers $
 
 ```bash
 # Listar tareas
-curl http://localhost:5000/api/tasks -H "X-API-Key: 123456"
+curl http://localhost:5000/api/tasks -H "X-API-Key: <tu-api-key>"
 
 # Crear tarea
 curl -X POST http://localhost:5000/api/tasks \
-  -H "X-API-Key: 123456" \
+  -H "X-API-Key: <tu-api-key>" \
   -H "Content-Type: application/json" \
   -d '{"title": "Nueva tarea", "description": "Descripción", "priority": "High", "state": "Pending"}'
 ```
@@ -185,17 +185,17 @@ Todo se configura en `appsettings.json`:
 ```json
 {
   "Security": {
-    "ApiKey": "***REMOVED***"
+    "ApiKey": ""
   },
   "Jwt": {
-    "Key": "***REMOVED***",
+    "Key": "",
     "Issuer": "TaskService.Api",
     "Audience": "TaskService.Client",
     "ExpirationMinutes": "15"
   },
   "Auth": {
     "Username": "admin",
-    "Password": "***REMOVED***"
+    "Password": ""
   }
 }
 ```
@@ -225,7 +225,7 @@ taskkill /PID <PID> /F
 ### Error 401 (No autorizado)
 
 Verifica que incluyes uno de estos headers:
-- `X-API-Key: 123456`
+- `X-API-Key: <tu-api-key>`
 - `Authorization: Bearer <token>`
 
 ### Error 409 (Conflicto de concurrencia)

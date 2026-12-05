@@ -1,6 +1,5 @@
 import React from 'react';
 
-/** Skeleton loader que se muestra mientras se cargan los datos */
 export function SkeletonSummary() {
   return (
     <div className="skeleton-summary">

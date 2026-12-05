@@ -1,10 +1,3 @@
-/**
- * TaskListScreen - Tests de Lógica
- * 
- * Los component tests completos requieren react-native testing environment
- * que funciona mejor en simuladores/emuladores reales.
- * Estos tests validan la lógica del componente sin renderización.
- */
 
 import { apiClient } from '../../api/client';
 
@@ -37,24 +30,22 @@ describe('TaskListScreen - Logic Tests', () => {
   });
 
   describe('API Integration', () => {
-    it('✅ debe llamar a GET /tasks para cargar lista', async () => {
+    it('debe llamar a GET /tasks para cargar lista', async () => {
       mockApiClient.get.mockResolvedValueOnce({
         data: { items: mockTasks }
       });
 
-      // Simular llamada del componente
       const response = await mockApiClient.get('/tasks', { params: {} });
 
       expect(mockApiClient.get).toHaveBeenCalledWith('/tasks', { params: {} });
       expect(response.data.items).toEqual(mockTasks);
     });
 
-    it('✅ debe pasar parámetros de filtro al API', async () => {
+    it('debe pasar parámetros de filtro al API', async () => {
       mockApiClient.get.mockResolvedValueOnce({
         data: { items: [] }
       });
 
-      // Simular filtro por estado
       await mockApiClient.get('/tasks', { 
         params: { state: 'Pending' }
       });
@@ -64,7 +55,7 @@ describe('TaskListScreen - Logic Tests', () => {
       });
     });
 
-    it('✅ debe manejar respuesta vacía correctamente', async () => {
+    it('debe manejar respuesta vacía correctamente', async () => {
       mockApiClient.get.mockResolvedValueOnce({
         data: { items: [] }
       });
@@ -75,7 +66,7 @@ describe('TaskListScreen - Logic Tests', () => {
       expect(Array.isArray(response.data.items)).toBe(true);
     });
 
-    it('✅ debe manejar errores del API sin crash', async () => {
+    it('debe manejar errores del API sin crash', async () => {
       mockApiClient.get.mockRejectedValueOnce(
         new Error('Network error')
       );
@@ -90,7 +81,7 @@ describe('TaskListScreen - Logic Tests', () => {
   });
 
   describe('Data Filtering', () => {
-    it('✅ debe incluir filtro de estado en parámetros', async () => {
+    it('debe incluir filtro de estado en parámetros', async () => {
       await mockApiClient.get('/tasks', {
         params: { state: 'InProgress' }
       });
@@ -103,7 +94,7 @@ describe('TaskListScreen - Logic Tests', () => {
       );
     });
 
-    it('✅ debe incluir filtro de prioridad en parámetros', async () => {
+    it('debe incluir filtro de prioridad en parámetros', async () => {
       await mockApiClient.get('/tasks', {
         params: { priority: 'High' }
       });
@@ -116,7 +107,7 @@ describe('TaskListScreen - Logic Tests', () => {
       );
     });
 
-    it('✅ debe aceptar combinación de filtros', async () => {
+    it('debe aceptar combinación de filtros', async () => {
       await mockApiClient.get('/tasks', {
         params: { state: 'Pending', priority: 'High' }
       });
@@ -134,7 +125,7 @@ describe('TaskListScreen - Logic Tests', () => {
   });
 
   describe('Data Validation', () => {
-    it('✅ debe validar que response tiene estructura correcta', async () => {
+    it('debe validar que response tiene estructura correcta', async () => {
       const validResponse = {
         data: {
           items: mockTasks,
@@ -151,7 +142,7 @@ describe('TaskListScreen - Logic Tests', () => {
       expect(Array.isArray(response.data.items)).toBe(true);
     });
 
-    it('✅ debe manejar respuesta sin propiedad items', async () => {
+    it('debe manejar respuesta sin propiedad items', async () => {
       const invalidResponse = {
         data: {}
       };
@@ -159,9 +150,7 @@ describe('TaskListScreen - Logic Tests', () => {
       mockApiClient.get.mockResolvedValueOnce(invalidResponse);
       const response = await mockApiClient.get('/tasks', { params: {} });
 
-      // El componente debe estar preparado para cuando items no exista
       expect(response.data.items).toBeUndefined();
-      // Y debe usar valor por defecto ([] en el componente)
     });
   });
 });

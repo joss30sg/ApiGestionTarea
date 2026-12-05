@@ -19,7 +19,6 @@ interface Props {
   onToggle: (status: string) => void;
 }
 
-/* ─── SVG Donut Chart ─── */
 function DonutChart({ counts, total }: { counts: Record<string, number>; total: number }) {
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
@@ -39,7 +38,6 @@ function DonutChart({ counts, total }: { counts: Record<string, number>; total: 
   return (
     <div className="donut-wrapper">
       <svg viewBox="0 0 128 128" className="donut-svg">
-        {/* Background circle */}
         <circle cx="64" cy="64" r={radius} fill="none" stroke="var(--border-color)" strokeWidth="14" opacity="0.3" />
         {segments.map(seg => (
           <circle
@@ -65,7 +63,6 @@ function DonutChart({ counts, total }: { counts: Record<string, number>; total: 
   );
 }
 
-/* ─── Progress Bar ─── */
 function ProgressBar({ value, max, color }: { value: number; max: number; color: string }) {
   const pct = max > 0 ? Math.round((value / max) * 100) : 0;
   return (
@@ -78,7 +75,6 @@ function ProgressBar({ value, max, color }: { value: number; max: number; color:
   );
 }
 
-/* ─── Main Dashboard ─── */
 export default function Dashboard({ tasks, activeFilter, onToggle }: Props) {
   const counts = useMemo(() => {
     const c: Record<string, number> = { Pending: 0, InProgress: 0, Completed: 0 };
@@ -97,7 +93,6 @@ export default function Dashboard({ tasks, activeFilter, onToggle }: Props) {
 
   return (
     <div className="dashboard">
-      {/* Top row: Donut + Status cards */}
       <div className="dashboard-top">
         <DonutChart counts={counts} total={total} />
 
@@ -127,7 +122,6 @@ export default function Dashboard({ tasks, activeFilter, onToggle }: Props) {
         </div>
       </div>
 
-      {/* Completion bar */}
       <div className="completion-bar-section">
         <div className="completion-header">
           <span>Progreso general</span>
@@ -141,7 +135,6 @@ export default function Dashboard({ tasks, activeFilter, onToggle }: Props) {
         </div>
       </div>
 
-      {/* Priority breakdown */}
       <div className="priority-section">
         <div className="priority-title">Por prioridad</div>
         <div className="priority-bars">

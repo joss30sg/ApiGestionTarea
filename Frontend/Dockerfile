@@ -1,38 +1,37 @@
+# Imágenes Chainguard: se ejecutan como usuario no root (65532), por eso los archivos se copian con --chown
+
 # ── Build stage ──
-FROM node:22-alpine3.22 AS build
+FROM cgr.dev/chainguard/node:latest-dev AS build
 WORKDIR /app
 
-# Copiar package files primero (cachear npm install)
-COPY package.json package-lock.json* ./
+COPY --chown=65532:65532 package.json package-lock.json* ./
 RUN npm install --legacy-peer-deps
 
-# Copiar código fuente y construir
-COPY . .
+COPY --chown=65532:65532 . .
 RUN npm run web:build
 
+# ── Dependencias de producción ──
+# La imagen de runtime es distroless (sin shell ni npm): las dependencias se instalan aquí
+FROM cgr.dev/chainguard/node:latest-dev AS deps
+WORKDIR /app
+COPY --chown=65532:65532 package.json package-lock.json* ./
+RUN npm install --legacy-peer-deps --omit=dev && npm cache clean --force && mkdir -p logs
+
 # ── Runtime stage ──
-FROM node:22-alpine3.22 AS runtime
+FROM cgr.dev/chainguard/node:latest AS runtime
 WORKDIR /app
 
-# Crear usuario no-root
-RUN addgroup -S appuser && adduser -S appuser -G appuser
-
-# Solo copiar lo necesario para producción
-COPY package.json package-lock.json* ./
-RUN npm install --legacy-peer-deps --omit=dev && npm cache clean --force
-
-COPY server.js .
-COPY --from=build /app/dist ./dist
-
-RUN mkdir -p /app/logs && chown -R appuser:appuser /app
-
-USER appuser
+COPY --from=deps --chown=65532:65532 /app/node_modules ./node_modules
+COPY --from=deps --chown=65532:65532 /app/logs ./logs
+COPY --chown=65532:65532 package.json server.js ./
+COPY --from=build --chown=65532:65532 /app/dist ./dist
 
 ENV NODE_ENV=production
 ENV PORT=8080
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget -qO- http://localhost:8080/ || exit 1
+  CMD ["/usr/bin/node", "-e", "fetch('http://localhost:8080/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
 
-CMD ["node", "server.js"]
+# El entrypoint de la imagen ya es /usr/bin/node
+CMD ["server.js"]

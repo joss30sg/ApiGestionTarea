@@ -17,19 +17,14 @@ public class SecurityHeadersMiddleware
     {
         var headers = context.Response.Headers;
 
-        // Prevenir MIME type sniffing
         headers["X-Content-Type-Options"] = "nosniff";
 
-        // Prevenir clickjacking
         headers["X-Frame-Options"] = "DENY";
 
-        // Habilitar XSS protection del navegador
         headers["X-XSS-Protection"] = "1; mode=block";
 
-        // Referrer policy restringida
         headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
 
-        // Content Security Policy
         headers["Content-Security-Policy"] =
             "default-src 'self'; " +
             "script-src 'self' 'unsafe-inline'; " +
@@ -39,7 +34,6 @@ public class SecurityHeadersMiddleware
             "connect-src 'self' http://localhost:* ws://localhost:*; " +
             "frame-ancestors 'none';";
 
-        // Permissions Policy
         headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
 
         await _next(context);

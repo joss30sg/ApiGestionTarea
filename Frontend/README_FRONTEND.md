@@ -174,7 +174,7 @@ export const BASE_URL =
     ? 'http://10.0.2.2:5000/api'   // Android Emulator
     : 'http://localhost:5000/api';  // iOS / Web
 
-export const API_KEY = '***REMOVED***';
+export const API_KEY = process.env.REACT_APP_API_KEY ?? ''; // define REACT_APP_API_KEY en tu .env
 ```
 
 > Para dispositivos físicos, reemplaza con la IP de tu PC (ej: `http://192.168.1.100:5000/api`).

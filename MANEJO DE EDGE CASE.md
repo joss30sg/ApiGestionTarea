@@ -1,6 +1,6 @@
 # ✅ Verificación Completa: Manejo de Casos Edge
 
-**Fecha de Verificación:** 14 de febrero de 2026 - **Última actualización:** 30 de marzo de 2026 (Auditoría OWASP + Limpieza v2.1)  
+**Fecha de Verificación:** 14 de febrero de 2026 - **Última actualización:** 26 de abril de 2026 (Mitigación npm v2.2)  
 **Estado General:** 🟢 **AMPLIAMENTE IMPLEMENTADO** (9.9/10) - **⚠️ +3.4 PUNTOS desde 6.5**  
 **Documentos Complementarios:**
 - [REPORTE TEST.md](REPORTE%20TEST.md) (61/61 tests ✅)
@@ -26,6 +26,7 @@ Se han analizado exhaustivamente **33 casos edge** críticos en la aplicación. 
 - ✅ **Casos Edge** (9.8/10 desde 6.5/10) - **[Este documento]** 🟢 **+3.3**
 - ✅ **Reporte de Testing** - [REPORTE TEST.md](REPORTE%20TEST.md) (61/61 tests, 100%)
 - ✅ **Auditoría OWASP** - [RESUMEN OWASP.md](RESUMEN%20OWASP.md) (12 vulnerabilidades corregidas)
+- ✅ **Mitigación npm (26/04/2026)** - 27 vulnerabilidades iniciales reducidas a 10 moderadas, sin críticas ni altas
 
 ---
 
@@ -1155,7 +1156,7 @@ function log(level, message, meta = {}) {
 - ✅ **Configuración separada por ambiente** implementada correctamente
   - Dev: `appsettings.json` con placeholders (`CONFIGURE_VIA_ENV_VARIABLE`)
   - Prod: Variables de entorno requeridas
-  - Frontend: `.env.example` con documentación de seguridad
+  - Frontend: Variables de entorno gestionadas sin archivo de ejemplo versionado
 
 - ✅ **Logging por ambiente** configurado apropiadamente
   - Dev: Information level
@@ -1316,4 +1317,34 @@ Se ejecutó una **segunda auditoría de vulnerabilidades** con 2 sub-agentes par
 - ✅ Backend: 16/16 tests PASS
 - ✅ Frontend: 45/45 tests PASS
 - ✅ Total: 61/61 tests (100% success rate)
+
+---
+
+## 🛡️ ACTUALIZACIÓN VERSIÓN 2.2 (26 de abril de 2026) — Mitigación npm
+
+### Estado actual de vulnerabilidades
+
+Se ejecutó una reducción controlada de vulnerabilidades en el frontend usando `npm audit fix --legacy-peer-deps`, `overrides` de dependencias transitivas y una actualización puntual de React Native.
+
+**Resultado:**
+- Vulnerabilidades iniciales: **27** (1 crítica, 11 altas, 15 moderadas)
+- Estado actual: **10 moderadas**
+- Vulnerabilidades críticas: **0**
+- Vulnerabilidades altas: **0**
+
+### Cambios aplicados
+
+1. ✅ `react-native` actualizado de `0.73.0` a `0.73.11`
+2. ✅ `react-test-renderer` alineado a `18.2.0` para compatibilidad con React 18
+3. ✅ `overrides` agregados para `fast-xml-parser`, `picomatch`, `postcss` y `uuid`
+4. ✅ `tsconfig.json` ajustado a `ignoreDeprecations: "5.0"` para compatibilidad con `ts-jest`
+
+### Riesgo remanente
+
+Las vulnerabilidades restantes son **moderadas** y quedan encadenadas principalmente al árbol de Expo/Xcode (`uuid`). Su remediación automática exige un salto mayor de Expo sugerido por `npm audit fix --force`, por lo que no se aplicó para evitar ruptura funcional.
+
+### Validación ejecutada
+
+- ✅ `npm run web:build` correcto
+- ✅ `npm test` correcto: **5 suites, 75 tests PASS**
 

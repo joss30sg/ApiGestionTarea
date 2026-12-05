@@ -4,7 +4,6 @@ namespace TaskService.Application.Interfaces;
 
 public interface ITaskRepository
 {
-    // READ
     Task<(IEnumerable<TaskItem>, int)> GetPagedAsync(
         TaskState? state,
         TaskPriority? priority,
@@ -13,12 +12,9 @@ public interface ITaskRepository
 
     Task<TaskItem?> GetByIdAsync(Guid id);
 
-    // CREATE
     Task<TaskItem> AddAsync(TaskItem task);
 
-    // UPDATE
     Task UpdateAsync(TaskItem task);
 
-    // DELETE
     Task<bool> DeleteAsync(Guid id);
 }

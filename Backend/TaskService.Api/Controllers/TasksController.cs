@@ -45,18 +45,15 @@ public class TasksController : ControllerBase
     {
         try
         {
-            // Validar y convertir parámetros
             var validationError = ValidateAndParseFilters(state, priority, pageNumber, pageSize, out var validState, out var validPriority, out var validPageSize);
             if (validationError != null)
                 return validationError;
 
-            // Obtener tareas de la base de datos
             var result = await _service.GetTasksAsync(validState, validPriority, pageNumber, validPageSize);
 
             _logger.LogInformation("Tareas obtenidas: {Count}/{Total} (página {Page}, filtros: state={State}, priority={Priority})",
                 result.Items.Count(), result.TotalCount, pageNumber, state, priority);
 
-            // Convertir a respuesta
             var response = ToPagedResponse(result);
             return Ok(response);
         }
@@ -84,7 +81,6 @@ public class TasksController : ControllerBase
     {
         try
         {
-            // Validar que el ID no esté vacío
             if (id == Guid.Empty)
             {
                 return BadRequest(new 
@@ -94,7 +90,6 @@ public class TasksController : ControllerBase
                 });
             }
 
-            // Buscar la tarea
             var task = await _service.GetByIdAsync(id);
             if (task is null) 
             {
@@ -106,7 +101,6 @@ public class TasksController : ControllerBase
                 });
             }
 
-            // Convertir a respuesta
             var response = ToTaskResponse(task);
             return Ok(response);
         }
@@ -235,7 +229,6 @@ public class TasksController : ControllerBase
         }
     }
 
-    // ====== MÉTODOS PRIVADOS (Helpers) ======
 
     /// <summary>
     /// Valida y convierte los parámetros de filtro
@@ -248,7 +241,6 @@ public class TasksController : ControllerBase
         validPriority = null;
         validPageSize = pageSize;
 
-        // Validar estado
         if (!string.IsNullOrEmpty(state))
         {
             if (!Enum.TryParse<TaskState>(state, ignoreCase: true, out var parsedState))
@@ -262,7 +254,6 @@ public class TasksController : ControllerBase
             validState = parsedState;
         }
 
-        // Validar prioridad
         if (!string.IsNullOrEmpty(priority))
         {
             if (!Enum.TryParse<TaskPriority>(priority, ignoreCase: true, out var parsedPriority))
@@ -276,7 +267,6 @@ public class TasksController : ControllerBase
             validPriority = parsedPriority;
         }
 
-        // Validar paginación
         if (pageNumber <= 0)
         {
             return BadRequest(new { error = "pageNumber debe ser mayor que 0", code = "INVALID_PAGE_NUMBER" });
@@ -287,7 +277,6 @@ public class TasksController : ControllerBase
             return BadRequest(new { error = "pageSize debe ser mayor que 0", code = "INVALID_PAGE_SIZE" });
         }
 
-        // Limitar tamaño de página
         validPageSize = pageSize > 50 ? 50 : pageSize;
         return null;
     }

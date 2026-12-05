@@ -21,7 +21,6 @@ export default function Calendar({ year, month, tasks, selectedDate, onSelectDay
   const firstDay = new Date(year, month, 1).getDay();
   const todayKey = toDateKey(new Date().toISOString());
 
-  // Group tasks by date and collect statuses
   const statusByDate: Record<string, Set<string>> = {};
   tasks.forEach(t => {
     const key = toDateKey(t.createdAt);
@@ -32,7 +31,6 @@ export default function Calendar({ year, month, tasks, selectedDate, onSelectDay
 
   const cells: React.ReactNode[] = [];
 
-  // Empty leading cells
   for (let i = 0; i < firstDay; i++) {
     cells.push(<div key={`e-${i}`} className="day-cell empty" />);
   }

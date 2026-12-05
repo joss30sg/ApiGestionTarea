@@ -66,7 +66,6 @@ export default function App() {
     setShowReport(false);
   };
 
-  // Dark mode
   const [darkMode, setDarkMode] = useState(() => {
     const saved = localStorage.getItem('theme');
     if (saved) return saved === 'dark';
@@ -78,11 +77,9 @@ export default function App() {
     localStorage.setItem('theme', darkMode ? 'dark' : 'light');
   }, [darkMode]);
 
-  // Modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
 
-  // Confirm dialog state
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmMsg, setConfirmMsg] = useState('');
   const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
@@ -276,7 +273,6 @@ export default function App() {
       ) : (
         <>
           <div className="main-layout">
-            {/* Left column: Dashboard + Priority */}
             <div className="main-left">
               <Dashboard
                 tasks={tasks}
@@ -285,7 +281,6 @@ export default function App() {
               />
             </div>
 
-            {/* Right column: Calendar */}
             <div className="main-right">
               <div className="calendar-section">
                 <div className="month-nav">

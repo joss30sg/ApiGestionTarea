@@ -34,7 +34,7 @@ public class TaskServiceTests
     }
 
     /// <summary>
-    /// ✅ NEW v1.1: Test para validación de GUID vacío
+    /// NEW v1.1: Test para validación de GUID vacío
     /// Previene requests con parámetros inválidos
     /// </summary>
     [Fact]
@@ -106,7 +106,6 @@ public class TaskServiceTests
     [Fact]
     public void Should_Accept_Whitespace_Only_Title_As_Invalid()
     {
-        // Las pruebas la lógica de IsNullOrWhiteSpace
         var title = "   ";
 
         var exception = Assert.Throws<System.ArgumentException>(() =>
@@ -206,7 +205,6 @@ public class TaskServiceTests
         Assert.Equal(0, result.TotalCount);
     }
 
-    // ===== NUEVOS TESTS v1.2: StartDate, DueDate, WorkedHours =====
 
     [Fact]
     public void Should_Create_Task_With_StartDate_And_DueDate()

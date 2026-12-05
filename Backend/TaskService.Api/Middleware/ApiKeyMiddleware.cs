@@ -13,17 +13,18 @@ public class ApiKeyMiddleware
     {
         _next = next;
         _logger = logger;
-        _apiKey = Environment.GetEnvironmentVariable("API_KEY")
-            ?? configuration["Security:ApiKey"]
-            ?? throw new InvalidOperationException("API_KEY no configurada. Defina la variable de entorno API_KEY o Security:ApiKey en appsettings.");
+        var apiKey = Environment.GetEnvironmentVariable("API_KEY");
+        if (string.IsNullOrWhiteSpace(apiKey))
+            apiKey = configuration["Security:ApiKey"];
+        if (string.IsNullOrWhiteSpace(apiKey))
+            throw new InvalidOperationException("API_KEY no configurada. Defina la variable de entorno API_KEY o Security:ApiKey en appsettings.");
+        _apiKey = apiKey;
     }
 
     public async Task InvokeAsync(HttpContext context)
     {
-        // Permitir acceso a Swagger y rutas públicas sin API Key
         var path = context.Request.Path.Value ?? "";
         
-        // Rutas públicas (no requieren API Key ni JWT)
         if (path.StartsWith("/swagger", StringComparison.OrdinalIgnoreCase) || 
             path.StartsWith("/swagger-ui", StringComparison.OrdinalIgnoreCase) ||
             path.StartsWith("/api/swagger", StringComparison.OrdinalIgnoreCase) ||
@@ -37,7 +38,6 @@ public class ApiKeyMiddleware
             return;
         }
 
-        // Verificar si el usuario está autenticado con JWT
         if (context.User?.Identity?.IsAuthenticated == true)
         {
             await _next(context);

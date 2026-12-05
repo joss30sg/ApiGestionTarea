@@ -9,13 +9,13 @@ using Microsoft.IdentityModel.Tokens;
 using System.IO.Compression;
 using System.Text;
 using TaskService.Api.Middleware;
+using TaskService.Api.Security;
 using TaskService.Application.Interfaces;
 using TaskService.Application.Services;
 using TaskService.Infrastructure.Persistence;
 using TaskService.Infrastructure.Repositories;
 using TaskService.Domain.Entities;
 
-// Configurar Serilog antes de construir el host
 Log.Logger = new LoggerConfiguration()
     .MinimumLevel.Information()
     .MinimumLevel.Override("Microsoft.AspNetCore", LogEventLevel.Warning)
@@ -35,9 +35,26 @@ try
 
 var builder = WebApplication.CreateBuilder(args);
 
+// El repositorio no guarda claves ni contraseñas. En Development, las que falten se generan
+// para esta ejecución y se muestran en consola (defínelas con user-secrets o variables de entorno).
+if (builder.Environment.IsDevelopment())
+{
+    foreach (var (key, envName) in new[] { ("Jwt:Key", "Jwt__Key"), ("Security:ApiKey", "Security__ApiKey"), ("Auth:Password", "Auth__Password") })
+    {
+        if (!string.IsNullOrWhiteSpace(builder.Configuration[key])) continue;
+
+        var value = key == "Auth:Password"
+            ? "Aa1!" + Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8))
+            : Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(48));
+        builder.Configuration[key] = value;
+        Console.WriteLine(key == "Jwt:Key"
+            ? $"[DEV] {envName} no está definido; se generó una clave temporal para esta ejecución"
+            : $"[DEV] {envName} no está definido; valor generado para esta ejecución: {value}");
+    }
+}
+
 builder.Host.UseSerilog();
 
-// Configurar Kestrel para escuchar en todas las interfaces (0.0.0.0)
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(5000);
@@ -54,7 +71,6 @@ builder.Services.AddScoped<ITaskRepository>(provider =>
 
 builder.Services.AddScoped<ITaskService, TaskService.Application.Services.TaskService>();
 
-// ✅ Response Compression (Brotli + Gzip)
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
@@ -71,11 +87,9 @@ builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
 builder.Services.Configure<GzipCompressionProviderOptions>(options =>
     options.Level = CompressionLevel.SmallestSize);
 
-// ✅ Health Checks
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<AppDbContext>("database");
 
-// ✅ CRÍTICO: CORS explícitamente configurado (previene ataques cross-origin)
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAll", policy =>
@@ -89,11 +103,7 @@ builder.Services.AddCors(options =>
     });
 });
 
-// ✅ JWT Authentication (Sprint 3)
-var jwtKey = builder.Configuration["Jwt:Key"] 
-    ?? throw new InvalidOperationException("CRÍTICO: Jwt:Key no configurado. Defina la variable de entorno Jwt__Key con una clave segura de al menos 32 caracteres.");
-if (jwtKey.Length < 32)
-    throw new InvalidOperationException("Jwt:Key debe tener al menos 32 caracteres.");
+var jwtSecurityKey = JwtKeyFactory.Create(builder.Configuration);
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "TaskService.Api";
 var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "TaskService.Client";
 
@@ -112,14 +122,13 @@ builder.Services.AddAuthentication(options =>
         ValidateIssuerSigningKey = true,
         ValidIssuer = jwtIssuer,
         ValidAudience = jwtAudience,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+        IssuerSigningKey = jwtSecurityKey,
         ClockSkew = TimeSpan.FromMinutes(1)
     };
 });
 
 builder.Services.AddAuthorization();
 
-// ✅ Rate Limiting reactivado (Sprint 3) - Protección contra DoS (configurable)
 var rateLimitPermit = builder.Configuration.GetValue("RateLimiting:PermitLimit", 100);
 var rateLimitWindow = builder.Configuration.GetValue("RateLimiting:WindowSeconds", 1);
 var rateLimitQueue = builder.Configuration.GetValue("RateLimiting:QueueLimit", 2);
@@ -165,61 +174,58 @@ builder.Services.AddSwaggerGen(options =>
     if (File.Exists(xmlPath))
         options.IncludeXmlComments(xmlPath);
 
-    // Información de la API
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "📋 Task Service API",
+        Title = "Task Service API",
         Version = "v3.0.0",
         Description = @"API REST para gestión de tareas personales.
 
-## 🔐 Autenticación (Dual)
+## Autenticación (Dual)
 - **JWT Bearer** (preferido): `POST /api/auth/login` → obtener token → usar en header `Authorization: Bearer <token>`
 - **API Key** (legacy): Header `X-API-Key`
 
-## 🔑 Credenciales
-- **Administrador**: usuario `admin`, contraseña `***REMOVED***` (preconfigurado).
+## Credenciales
+- **Administrador**: usuario `admin`; la contraseña se define con `Auth__Password` (en desarrollo, si falta, se genera y se muestra en consola).
 - **Usuarios normales**: deben registrarse primero con `POST /api/auth/register` y luego iniciar sesión con sus propias credenciales.
 
-## 📝 Registro de usuarios
+## Registro de usuarios
 - `POST /api/auth/register` — Crear cuenta nueva (usuario mín. 3 caracteres, contraseña mín. 8 caracteres).
 - Los usuarios registrados inician sesión con rol **User** (pueden crear/editar/eliminar tareas).
 - El usuario `admin` no puede ser registrado (reservado para el administrador del sistema).
 
 ## 🆕 Sprint 4 - Nuevas funcionalidades
-- ✅ **Fechas de tarea**: `startDate` (inicio) y `dueDate` (vencimiento) en formato ISO 8601
-- ✅ **Horas trabajadas**: campo `workedHours` para trackeo de esfuerzo (0–9999)
-- ✅ **Notificaciones de vencimiento**: alertas automáticas (vencida 🔴, hoy 🟡, próxima 🟠)
-- ✅ **Cambio de estado**: dropdown Pending / InProgress / Completed
-- ✅ **Diseño responsivo**: campana de notificaciones adaptada a móvil, tablet y PC
-- ✅ **102 tests**: 27 backend (xUnit) + 75 frontend (Jest), cobertura >82%
+- **Fechas de tarea**: `startDate` (inicio) y `dueDate` (vencimiento) en formato ISO 8601
+- **Horas trabajadas**: campo `workedHours` para trackeo de esfuerzo (0–9999)
+- **Notificaciones de vencimiento**: alertas automáticas (vencida, vence hoy y próxima a vencer)
+- **Cambio de estado**: dropdown Pending / InProgress / Completed
+- **Diseño responsivo**: campana de notificaciones adaptada a móvil, tablet y PC
+- **102 tests**: 27 backend (xUnit) + 75 frontend (Jest), cobertura >82%
 
 ## Sprint 3
-- ✅ JWT Authentication con expiración (15 min)
-- ✅ Refresh Tokens con rotación (7 días)
-- ✅ Registro de usuarios con contraseñas hasheadas (PBKDF2-SHA256)
-- ✅ Optimistic Locking (ConcurrencyStamp / 409 Conflict)
-- ✅ Rate Limiting activo (100 req/s por IP)
-- ✅ Content-Type validation
-- ✅ Logging centralizado (Serilog)
-- ✅ Server-Sent Events (SSE) para tiempo real"
+- JWT Authentication con expiración (15 min)
+- Refresh Tokens con rotación (7 días)
+- Registro de usuarios con contraseñas hasheadas (PBKDF2-SHA256)
+- Optimistic Locking (ConcurrencyStamp / 409 Conflict)
+- Rate Limiting activo (100 req/s por IP)
+- Content-Type validation
+- Logging centralizado (Serilog)
+- Server-Sent Events (SSE) para tiempo real"
     });
 
-    // Configurar seguridad API Key
     options.AddSecurityDefinition("ApiKey", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.ApiKey,
         Name = "X-API-Key",
         In = ParameterLocation.Header,
-        Description = "⚠️ API Key para autenticación legacy. Se configura en appsettings o variable de entorno API_KEY."
+        Description = "API Key para autenticación legacy. Se configura en appsettings o variable de entorno API_KEY."
     });
 
-    // Configurar seguridad JWT Bearer
     options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
         Type = SecuritySchemeType.Http,
         Scheme = "bearer",
         BearerFormat = "JWT",
-        Description = "🔐 JWT Bearer Token. Obtener en POST /api/auth/login"
+        Description = "JWT Bearer Token. Obtener en POST /api/auth/login"
     });
 
     options.AddSecurityRequirement(new OpenApiSecurityRequirement
@@ -248,46 +254,38 @@ builder.Services.AddSwaggerGen(options =>
         }
     });
 
-    // Agregar ejemplos en las respuestas
     options.SchemaFilter<SchemaExamplesFilter>();
     options.OperationFilter<OperationExamplesFilter>();
 });
 
 var app = builder.Build();
 
-// ✅ Validar que no se usen claves por defecto en producción
-if (!app.Environment.IsDevelopment() && jwtKey.Contains("CHANGE_ME"))
+// Validar que no se usen claves por defecto en producción
+if (!app.Environment.IsDevelopment() && (app.Configuration["Jwt:Key"] ?? "").Contains("CHANGE_ME"))
     throw new InvalidOperationException("No se permite usar claves por defecto en producción. Configure Jwt__Key.");
 
-// ✅ Rate Limiting activo
 app.UseRateLimiter();
 
-// ✅ Response Compression
 app.UseResponseCompression();
 
-// ✅ Request ID para trazabilidad
 app.UseMiddleware<RequestIdMiddleware>();
 
-// ✅ Security Headers (OWASP)
 app.UseMiddleware<SecurityHeadersMiddleware>();
 
-// ✅ CRÍTICO: Aplicar CORS antes de cualquier otro middleware
+// Aplicar CORS antes de cualquier otro middleware
 app.UseCors("AllowAll");
 
-// Serilog: log de requests HTTP
 app.UseSerilogRequestLogging(options =>
 {
     options.MessageTemplate = "{RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0}ms";
 });
 
-// ✅ JWT Authentication pipeline
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Seed de datos
 SeedDatabase(app);
 
-// ✅ Swagger solo en desarrollo (no exponer en producción)
+// Swagger solo en desarrollo (no exponer en producción)
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger(options =>
@@ -318,7 +316,6 @@ if (app.Environment.IsDevelopment())
 // Middleware de API Key DESPUÉS de Swagger para no bloquearlo
 app.UseMiddleware<ApiKeyMiddleware>();
 
-// ✅ Health Check endpoints
 app.MapHealthChecks("/health", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
 {
     ResponseWriter = async (context, report) =>
@@ -406,7 +403,6 @@ void SeedDatabase(WebApplication app)
     }
 }
 
-// ====== FILTROS PERSONALIZADOS PARA SWAGGER ======
 
 /// <summary>
 /// Filtro para agregar ejemplos de respuesta en Swagger
@@ -516,7 +512,7 @@ public class OperationExamplesFilter : IOperationFilter
     {
         if (operation.OperationId == "GetAllTasks")
         {
-            operation.Description = @"📌 Obtiene un listado paginado de tareas con opciones de filtrado.
+            operation.Description = @"Obtiene un listado paginado de tareas con opciones de filtrado.
 
 ### Casos de Uso:
 - **GET /api/tasks** → Obtiene todas las tareas (página 1, 10 items)
@@ -565,16 +561,16 @@ public class OperationExamplesFilter : IOperationFilter
   ]
 }
 ```";
-            operation.Summary = "📋 Listar tareas (con filtros)";
+            operation.Summary = "Listar tareas (con filtros)";
         }
         else if (context.MethodInfo.Name == "Login")
         {
-            operation.Description = @"🔐 Inicia sesión y obtiene un JWT Access Token + Refresh Token.
+            operation.Description = @"Inicia sesión y obtiene un JWT Access Token + Refresh Token.
 
 ### Credenciales de administrador:
 | Rol | Usuario | Contraseña |
 |-----|---------|------------|
-| **Admin** | `admin` | `***REMOVED***` |
+| **Admin** | `admin` | La definida en `Auth__Password` |
 
 > **Usuarios normales**: deben registrarse primero con `POST /api/auth/register` y luego iniciar sesión con sus propias credenciales.
 
@@ -582,7 +578,7 @@ public class OperationExamplesFilter : IOperationFilter
 ```json
 {
   ""username"": ""admin"",
-  ""password"": ""***REMOVED***""
+  ""password"": ""<tu-contraseña>""
 }
 ```
 
@@ -598,17 +594,17 @@ public class OperationExamplesFilter : IOperationFilter
 
 ### Cómo usar el token:
 1. Copia el valor de `accessToken` de la respuesta
-2. Haz clic en el botón **Authorize** 🔒 (arriba)
+2. Haz clic en el botón **Authorize** (arriba)
 3. Escribe: `Bearer <tu-token>` y confirma
 4. Ahora todas las peticiones incluirán el token automáticamente
 
 ### Errores Posibles:
 - `401 Unauthorized`: Usuario o contraseña incorrectos";
-            operation.Summary = "🔐 Iniciar sesión (obtener JWT Token)";
+            operation.Summary = "Iniciar sesión (obtener JWT Token)";
         }
         else if (context.MethodInfo.Name == "Refresh")
         {
-            operation.Description = @"🔄 Renueva el JWT Access Token usando un Refresh Token válido.
+            operation.Description = @"Renueva el JWT Access Token usando un Refresh Token válido.
 
 ### Ejemplo de Request:
 ```json
@@ -618,11 +614,11 @@ public class OperationExamplesFilter : IOperationFilter
 ```
 
 El refresh token se obtiene en la respuesta del login. Es de un solo uso y expira en 7 días.";
-            operation.Summary = "🔄 Renovar JWT Token";
+            operation.Summary = "Renovar JWT Token";
         }
         else if (operation.OperationId == "GetTaskById")
         {
-            operation.Description = @"📌 Obtiene los detalles completos de una tarea específica.
+            operation.Description = @"Obtiene los detalles completos de una tarea específica.
 
 ### Casos de Uso:
 - **GET /api/tasks/550e8400-e29b-41d4-a716-446655440000** → Obtiene una tarea específica
@@ -646,18 +642,18 @@ El refresh token se obtiene en la respuesta del login. Es de un solo uso y expir
   ""workedHours"": 4.5
 }
 ```";
-            operation.Summary = "🔍 Obtener detalle de tarea";
+            operation.Summary = "Obtener detalle de tarea";
         }
         else if (context.MethodInfo.Name == "CreateTask")
         {
-            operation.Description = @"➕ Crea una nueva tarea con los datos proporcionados.
+            operation.Description = @"Crea una nueva tarea con los datos proporcionados.
 
 ### Campos del Body (JSON):
 | Campo | Tipo | Requerido | Descripción |
 |-------|------|-----------|-------------|
-| `title` | string | ✅ Sí | Título (1-200 caracteres) |
+| `title` | string | Sí | Título (1-200 caracteres) |
 | `description` | string | No | Descripción (máx. 2000 caracteres) |
-| `priority` | enum | ✅ Sí | Low, Medium, High |
+| `priority` | enum | Sí | Low, Medium, High |
 | `state` | enum | No | Pending (default), InProgress, Completed |
 | `startDate` | datetime | No | Fecha de inicio (ISO 8601) |
 | `dueDate` | datetime | No | Fecha de vencimiento (ISO 8601) |
@@ -677,16 +673,16 @@ El refresh token se obtiene en la respuesta del login. Es de un solo uso y expir
 ```
 
 ### Validaciones:
-- ❌ `title` vacío o >200 caracteres → 400
-- ❌ `priority` inválida → 400
-- ❌ Contenido con `<script>` u HTML → 400 (protección XSS)
+- `title` vacío o >200 caracteres → 400
+- `priority` inválida → 400
+- Contenido con `<script>` u HTML → 400 (protección XSS)
 
 ### Respuesta: 201 Created con la tarea creada y header `Location` apuntando al recurso.";
-            operation.Summary = "➕ Crear nueva tarea";
+            operation.Summary = "Crear nueva tarea";
         }
         else if (context.MethodInfo.Name == "UpdateTask")
         {
-            operation.Description = @"✏️ Actualiza una tarea existente por su ID (GUID).
+            operation.Description = @"Actualiza una tarea existente por su ID (GUID).
 
 ### Campos actualizables (Body JSON):
 Mismos campos que POST. Los campos `startDate`, `dueDate` y `workedHours` pueden enviarse como `null` o `0`.
@@ -712,11 +708,11 @@ Debes recargar la tarea y reintentar con los datos actualizados.
 - `400 Bad Request`: Datos inválidos
 - `404 Not Found`: Tarea no encontrada
 - `409 Conflict`: Conflicto de concurrencia";
-            operation.Summary = "✏️ Actualizar tarea existente";
+            operation.Summary = "Actualizar tarea existente";
         }
         else if (context.MethodInfo.Name == "DeleteTask")
         {
-            operation.Description = @"🗑️ Elimina permanentemente una tarea por su ID.
+            operation.Description = @"Elimina permanentemente una tarea por su ID.
 
 ### Ejemplo:
 - **DELETE /api/tasks/550e8400-e29b-41d4-a716-446655440000**
@@ -726,11 +722,11 @@ Debes recargar la tarea y reintentar con los datos actualizados.
 - `404 Not Found`: La tarea no existe o ya fue eliminada
 
 ### Respuesta: 204 No Content (sin cuerpo).";
-            operation.Summary = "🗑️ Eliminar tarea";
+            operation.Summary = "Eliminar tarea";
         }
         else if (context.MethodInfo.Name == "Register")
         {
-            operation.Description = @"📝 Registra un nuevo usuario en el sistema.
+            operation.Description = @"Registra un nuevo usuario en el sistema.
 
 ### Requisitos de contraseña:
 - Mínimo 8 caracteres
@@ -747,7 +743,7 @@ Debes recargar la tarea y reintentar con los datos actualizados.
 ### Errores:
 - `400`: Datos inválidos o contraseña débil
 - `409`: El nombre de usuario ya existe";
-            operation.Summary = "📝 Registrar nuevo usuario";
+            operation.Summary = "Registrar nuevo usuario";
         }
     }
 }

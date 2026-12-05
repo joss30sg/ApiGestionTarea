@@ -5,6 +5,7 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
+using TaskService.Api.Security;
 
 namespace TaskService.Api.Controllers;
 
@@ -83,7 +84,7 @@ public class AuthController : ControllerBase
     /// LOGIN - Obtener JWT y Refresh Token
     /// </summary>
     /// <remarks>
-    /// **Administrador**: usuario `admin`, contraseña `***REMOVED***`
+    /// **Administrador**: usuario `admin`, contraseña definida en `Auth__Password`
     /// 
     /// **Usuarios registrados**: inician sesión con las credenciales que crearon en POST /api/auth/register.
     /// 
@@ -94,7 +95,6 @@ public class AuthController : ControllerBase
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public IActionResult Login([FromBody] LoginRequest request)
     {
-        // Credenciales de admin
         var adminUser = _configuration["Auth:Username"] 
             ?? throw new InvalidOperationException("Auth:Username no configurado. Defina la variable de entorno Auth__Username.");
         var adminPassword = _configuration["Auth:Password"] 
@@ -107,7 +107,6 @@ public class AuthController : ControllerBase
             return Ok(tokens);
         }
 
-        // Verificar usuarios registrados
         var userKey = request.Username.ToLowerInvariant();
         if (_registeredUsers.TryGetValue(userKey, out var registered) &&
             VerifyPassword(request.Password, registered.PasswordHash))
@@ -155,13 +154,11 @@ public class AuthController : ControllerBase
         // Limpiar tokens expirados en cada generación para prevenir memory leak
         CleanupExpiredTokens();
 
-        var jwtKey = _configuration["Jwt:Key"] 
-            ?? throw new InvalidOperationException("Jwt:Key no configurado. Defina la variable de entorno Jwt__Key.");
         var jwtIssuer = _configuration["Jwt:Issuer"] ?? "TaskService.Api";
         var jwtAudience = _configuration["Jwt:Audience"] ?? "TaskService.Client";
         var expirationMinutes = int.TryParse(_configuration["Jwt:ExpirationMinutes"], out var minutes) ? minutes : 15;
 
-        var securityKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey));
+        var securityKey = JwtKeyFactory.Create(_configuration);
         var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
 
         var claims = new[]
@@ -182,7 +179,6 @@ public class AuthController : ControllerBase
 
         var accessToken = new JwtSecurityTokenHandler().WriteToken(token);
 
-        // Generar refresh token seguro
         var refreshToken = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
         _refreshTokens[refreshToken] = new RefreshTokenInfo
         {
@@ -200,7 +196,6 @@ public class AuthController : ControllerBase
         };
     }
 
-    // Limpiar tokens expirados (se podría ejecutar en un background service)
     internal static void CleanupExpiredTokens()
     {
         var expired = _refreshTokens.Where(x => x.Value.ExpiresAt < DateTime.UtcNow).Select(x => x.Key).ToList();

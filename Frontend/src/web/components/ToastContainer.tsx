@@ -9,7 +9,6 @@ interface ToastItem {
 let toastId = 0;
 const listeners: Array<(toast: ToastItem) => void> = [];
 
-/** Función global para mostrar toasts desde cualquier componente */
 export function showToast(message: string, type: 'success' | 'error' | 'info' = 'info') {
   const toast: ToastItem = { id: ++toastId, message, type };
   listeners.forEach(fn => fn(toast));

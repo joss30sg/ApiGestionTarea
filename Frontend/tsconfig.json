@@ -32,13 +32,7 @@
       "./node_modules/@types",
       "./src/types",
       "./node_modules/@testing-library"
-    ],
-    "baseUrl": ".",
-    "paths": {
-      "@testing-library/react-native": [
-        "./node_modules/@testing-library/react-native/index.d.ts"
-      ]
-    }
+    ]
   },
   "include": [
     "src",
