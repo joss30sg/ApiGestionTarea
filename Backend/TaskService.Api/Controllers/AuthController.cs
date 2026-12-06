@@ -122,6 +122,34 @@ public class AuthController : ControllerBase
     }
 
     /// <summary>
+    /// DEMO TOKEN - Genera un JWT para probar la API desde Swagger sin credenciales (solo en desarrollo)
+    /// </summary>
+    /// <remarks>
+    /// Pensado para quien evalúa el proyecto en local:
+    /// 1. Ejecuta este endpoint (por defecto rol User, que puede crear, editar y eliminar tareas;
+    ///    con ?rol=Admin obtienes el rol de administrador, que ve reportes y descarga PDF).
+    /// 2. Copia el valor de "accessToken".
+    /// 3. Pulsa "Authorize", pégalo en el campo Bearer (sin comillas) y confirma.
+    /// Fuera del entorno Development responde 404.
+    /// </remarks>
+    [HttpGet("demo-token")]
+    [ProducesResponseType(typeof(TokenResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult DemoToken([FromServices] IWebHostEnvironment environment, [FromQuery] string rol = "User")
+    {
+        if (!environment.IsDevelopment())
+        {
+            return NotFound();
+        }
+
+        var isAdmin = rol.Equals("Admin", StringComparison.OrdinalIgnoreCase);
+        var username = isAdmin ? _configuration["Auth:Username"] ?? "admin" : "evaluador";
+        var tokens = GenerateTokens(username, isAdmin ? "Admin" : "User");
+        _logger.LogInformation("[DEMO] Token de demostración generado (rol {Role})", isAdmin ? "Admin" : "User");
+        return Ok(tokens);
+    }
+
+    /// <summary>
     /// REFRESH - Renovar JWT con Refresh Token
     /// </summary>
     [HttpPost("refresh")]

@@ -85,6 +85,18 @@ La API tiene documentación interactiva en Swagger. Ábrela en:
 
 Ahí puedes probar todos los endpoints directamente desde el navegador.
 
+### ⚡ Forma más rápida para evaluar: token de demostración
+
+Con el backend corriendo en local (`dotnet run`), no necesitas contraseñas:
+
+1. En Swagger abre **`GET /api/Auth/demo-token`** → **Try it out** → **Execute**.
+   Por defecto obtienes el rol **User** (crear, editar y eliminar tareas); escribe `Admin` en `rol` para ver reportes y descargar PDF.
+2. Copia el valor de **`accessToken`** (sin comillas).
+3. Pulsa **Authorize**, pégalo en **Bearer** y confirma.
+4. Prueba cualquier endpoint, por ejemplo **`GET /api/tasks`** → **Try it out** → **Execute**.
+
+> El token dura 15 minutos. Este endpoint solo existe en desarrollo; en producción responde 404.
+
 ### Credenciales
 
 La aplicación requiere autenticación para acceder. Existen dos roles:
